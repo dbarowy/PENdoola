@@ -80,11 +80,13 @@ We believe that this program should use its own implemented language because thi
 
 This program would output a system of three connected pendulums of descending lengths (100,80,40), With the specified colors and would draw on the end of the pendulums based on the boolean values provided. 
 
+\medskip
 Example 2: 12 pendulums 50 Blue true
 
 A system of 12 blue pendulums at length 50 that would all draw their paths
 
-Example 3: 14 pendulums (100-4n) {255 - 18n, 0, 18n}, (n%2 = 1)
+\medskip
+Example 3: 14 pendulums (100-4 * n) {255 - 18 * n, 0, 18 * n}, (n%2 = 1)
 
 A system of 14 pendulums that are created according to the defined functions. 
 } 
@@ -98,15 +100,17 @@ The core concepts that a user would need to understand when writing the programs
 
 }  
    
-\subsection*{Formal Syntax} 
+\subsection*{(in)Formal Syntax} 
   
 \todo[inline]{
 
-The essential frame of the language is a multifaceted way to create a series of interconnected pendulums. One way to define the connected pendulums would be to define them one at a time, such as in Example 1. Another way to define the pendulums would be to have a count and then some pendulums with the same characteristics, such as in Example 2. The Third and final way that you could define the series of pendulums would be to define the count with the number, like in example 2, but to use functions to vary the characteristics of the pendulums as you define them.
+\quad The essential frame of the language is a multifaceted way to create a series of interconnected pendulums. One way to define the connected pendulums would be to define them one at a time, such as in Example 1. Another way to define the pendulums would be to have a count and then some pendulums with the same characteristics, such as in Example 2. The Third and final way that you could define the series of pendulums would be to define the count with the number, like in example 2, but to use functions to vary the characteristics of the pendulums as you define them.
 
-Preferably, users would be able to combine multiple of the three ways of forming the series of pendulums to create the system however they would like. This would require a recursive parser wherein the Pendoola parser could call itself as well.
+
+\quad Preferably, users would be able to combine multiple of the three ways of forming the series of pendulums to create the system however they would like. This would require a recursive parser wherein the Pendoola parser could call itself as well.
+
 \begin{verbatim}
-    BNF Sketch
+BNF Sketch
 
 <pendoola> ::= <pendulum><pendoola> | <pendulums><pendoola> | <pendulum> | <pendulums>
 
@@ -120,6 +124,7 @@ Preferably, users would be able to combine multiple of the three ways of forming
 
 <boolean> ::= true | false
 \end{verbatim}
+
 }
  
 \subsection*{Semantics}  
@@ -130,8 +135,10 @@ i. Primitive kinds of values: The language will use numbers to define pendulum l
 ii. Combining Forms: The lines and the pendulums are. Pendulums consist of lines with specified portions and can be connected sequentially. Therefore, users can define them individually or generate multiple identical pendulums at once.
 
 iii. Program Evaluation:
-A. Input Reading: The program will take user input that specifies the pendulum lengths, colors, and pen settings. 
-B. Output: The parser will convert the instructions into an AST, which the evaluator uses to calculate the pendulum positions over time; therefore, the resulting paths are drawn on the screen. So, “5 pendulums 100 blue true” will produce five connected rotating pendulums, whose endpoints trace a blue pattern.
+
+\quad A. Input Reading: The program will take user input that specifies the pendulum lengths, colors, and pen settings. 
+
+\quad B. Output: The parser will convert the instructions into an AST, which the evaluator uses to calculate the pendulum positions over time; therefore, the resulting paths are drawn on the screen. So, “5 pendulums 100 blue true” will produce five connected rotating pendulums, whose endpoints trace a blue pattern.
 } 
   
 % DO NOT DELETE ANYTHING BELOW THIS LINE   
