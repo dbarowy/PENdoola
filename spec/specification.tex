@@ -65,27 +65,65 @@
 \todo[inline]{A classic English proverb says, “beauty is in the eye of the beholder.” I disagree. Rather, Teddy Roosevelt states it better, “The man in the arena deserves the credit.” To put it simply, to create is to feel the weight of art, but the problem is that many forms of creation are hard or limited. In this regard, our project aims to create a programming language that generates mathematical art through systems of interconnected drawing pendulums. Using this language, users will be able to define the pendulums with different lengths, speeds, angles, positions, and colors. These inputs produce a circle that can simulate real-world physics* to draw eye-appealing art along its traced path.
 
 We believe that this program should use its own implemented language because this language will hold within it the laws and rules needed to create the necessary motions needed to produce the pendulums. So instead of having the user define the laws of physics and maths needed, they will be able to use the language to implement that instead, which makes the process easier for the user and gives them the chance to be more creative. 
+
+*hopefully, otherwise maybe our own deal
+
 }  
    
 \subsection*{Design Principles} 
   
-\todo[inline]{Delete this TODO and replace with 1+ paragraphs.}   
+\todo[inline]{We want our language to be simple yet give the user the ability to create complex artwork with the need to understand the mathematics behind the pendulums. Since each pendulum will have its properties such as length and speed, recursion will allow users to create way more complex designs by repeatedly attaching the pendulums by repeatedly attaching pendulums according to the requested pattern and properties, while looser syntax will give users different ways to express similar instructions, such as defining pendulums individually or using shorthand commands and similar default values. We are hoping that the language will have grammar that supports these different expressions and a parser that recognizes valid programs and converts them into ASTs, which the evaluator will then interpret and use to perform the math computations to calculate the position and movement of the pendulums to create the geometric artwork.}   
  
 \subsection*{Examples}  
    
-\todo[inline]{Delete this TODO and replace with 3+ examples and accompanying descriptions.} 
+\todo[inline]{Example 1: pendulum 100 Red true pendulum 80 Green false pendulum 40 Indigo true
+
+This program would output a system of three connected pendulums of descending lengths (100,80,40), With the specified colors and would draw on the end of the pendulums based on the boolean values provided. 
+
+Example 2: 12 pendulums 50 Blue true
+
+A system of 12 blue pendulums at length 50 that would all draw their paths
+
+Example 3: 14 pendulums (100-4n) {255 - 18n, 0, 18n}, (n%2 = 1)
+
+A system of 14 pendulums that are created according to the defined functions. 
+} 
   
 \subsection*{Language Concepts}   
  
-\todo[inline]{Delete this TODO and replace with 1+ paragraphs.}  
+\todo[inline]{Primitives: Color {r,g,b}, Boolean (pen), Num (length)
+Combining Forms: Line, Pendulum
+
+The core concepts that a user would need to understand when writing the programs are how to formulate the System of pendulums and how to define them to achieve the desired look. They would need to know how to create the pendulum, such as using the numerical values of their length and the color values, as well as the boolean value for whether or not they would like the pendulum to draw its path. This would require them to use the combined form of the pendulum as a way to combine all these primitives into one object, And that object into a series of objects that create the system of pendulums.
+
+}  
    
 \subsection*{Formal Syntax} 
   
-\todo[inline]{Delete this TODO and replace with BNF.}   
+\todo[inline]{The essential frame of the language is a multifaceted way to create a series of interconnected pendulums. One way to define the connected pendulums would be to define them one at a time, such as in Example 1. Another way to define the pendulums would be to have a count and then some pendulums with the same characteristics, such as in Example 2. The Third and final way that you could define the series of pendulums would be to define the count with the number, like in example 2, but to use functions to vary the characteristics of the pendulums as you define them.
+
+Preferably, users would be able to combine multiple of the three ways of forming the series of pendulums to create the system however they would like. This would require a recursive parser wherein the pendula parser could call itself as well.
+
+BNF Sketch
+
+<pendoola> ::= <pendulum><pendoola> | <pendulums><pendoola> | <pendulum> |     <pendulums>
+<pendulum> ::= pendulum <number> <color> <boolean>
+<pendulums> ::= <number> pendulums <number> <color> <boolean>
+<color> ::= Red | Orange | Yellow | Green | Blue | Indigo | Violet
+<number> ::= n ∈ Z+
+<boolean> ::= true | false
+}   
  
 \subsection*{Semantics}  
    
-\todo[inline]{Delete this TODO and replace with as much text as is needed.} 
+\todo[inline]{i. Primitive kinds of values: The language will use numbers to define pendulum lengths and colors, as well as the count in a multi-pendulum definition, to determine the appearance of their paths, and Booleans to control whether each pendulum draws as it moves. 
+
+ii. Combining Forms: The lines and the pendulums are. Pendulums consist of lines with specified portions and can be connected sequentially. Therefore, users can define them individually or generate multiple identical pendulums at once.
+
+iii. Program Evaluation:
+A. Input Reading: The program will take user input that specifies the pendulum lengths, colors, and pen settings. 
+B. Output: The parser will convert the instructions into an AST, which the evaluator uses to calculate the pendulum positions over time; therefore, the resulting paths are drawn on the screen. So, “5 pendulums 100 blue true” will produce five connected rotating pendulums, whose endpoints trace a blue pattern.
+} 
   
 % DO NOT DELETE ANYTHING BELOW THIS LINE   
 \end{document} 
