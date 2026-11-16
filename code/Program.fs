@@ -76,6 +76,19 @@ let parse (i: string) : Exprs option =
 
 //eval
 
+let evalExpr (e: Expr) : string = 
+    match e with
+    | Pendulum (color, length, pen) ->
+        let color_str = match color with
+                    | Red -> "red"
+                    | Blue -> "blue"
+        let stroke_str = match pen with
+                    | True -> color_str
+                    | False -> "none"
+        sprintf "<circle cx=\"%d\" cy=\"%d\" r=\"%d\" fill=\"none\" stroke=\"%s\" />" (WIDTH/2) (HEIGHT/2) length stroke_str
+//for multiple pends 
+    | Pendulums (_, _) -> ""
+
 let eval (es: Exprs) : string =
     let svgs = es |> List.map evalExpr
     let svg_inner = System.String.Join("\n", svgs)
