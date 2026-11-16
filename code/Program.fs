@@ -23,7 +23,7 @@ type Pen =
 
 type Expr =
 | Pendulum of Color * Num * Pen
-| Pendulums of Num * Expr
+//| Pendulums of Num * Expr
 
 type Exprs = Expr List
 
@@ -58,47 +58,64 @@ let pendulum: Parser<Expr> =
         (fun (a,(b,c)) -> Pendulum (a, b, c))
 
 
-let pendulums: Parser<Expr> =
-    failwith "not done"
+// let pendulums: Parser<Expr> =
+//     failwith "not done"
 
 
 
 let pexprs: Parser<Exprs> = 
-    pmany0 (pendulum <|> pendulums) 
+    pmany0 (pendulum) //<|> pendulums) 
 
 let grammar = pleft pexprs peof
 
-let parse (i: string) : Exprs option =
+let parse (i: string) : Exprs =
     let input = prepare i
     match grammar input with
-    | Success (ast,_) -> Some ast
-    | Failure _ -> None
+    | Success (ast,_) -> ast
+    | Failure _ -> []
 
 //eval
 
+let evalColor (c: Color) : string =
+    match c with
+    | Red -> "rgb(255,0,0)"
+    | Blue -> "rgb(0,0,255)"
+    // | Yellow -> "rgb(242, 255, 0)"
+    // | Green -> "rgb(0,255,0)"
+    // | Orange -> "rgb(0,255,0)"
+    // | Purple -> "rgb(73, 0, 157)"
+
+
 let evalExpr (e: Expr) : string = 
+    //printfn "%o" e
     match e with
     | Pendulum (color, length, pen) ->
-        let color_str = match color with
-                    | Red -> "red"
-                    | Blue -> "blue"
-        let stroke_str = match pen with
-                    | True -> color_str
-                    | False -> "none"
+        let stroke_str: string = match pen with
+                                 | True -> evalColor color
+                                 | False -> "none"
         sprintf "<circle cx=\"%d\" cy=\"%d\" r=\"%d\" fill=\"none\" stroke=\"%s\" />" (WIDTH/2) (HEIGHT/2) length stroke_str
+
 //for multiple pends 
-    | Pendulums (_, _) -> ""
+    //| Pendulums (_, _) -> ""
 
 let eval (es: Exprs) : string =
+    // printfn "%A" es
     let svgs = es |> List.map evalExpr
     let svg_inner = System.String.Join("\n", svgs)
+    // printfn "%s" svg_inner
     SVG_PREFIX + svg_inner + SVG_SUFFIX
+
+//usage
+// let usage : int =
+//     printfn "Proper input: 'pendulum <Color> <int> <bool>'"
+//     exit 1
 
 [<EntryPoint>]
 
 let main argv =
-    if argv.Length = 0 then usage()
-    let input = argv[0]
-    let i = prepare input
-    eval (parse i)
+    //try 
+    let i = argv[0]
+    printfn "%s" (eval (parse i))
     0
+    //with
+    //| _ -> usage
