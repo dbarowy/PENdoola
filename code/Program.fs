@@ -1,4 +1,5 @@
 ﻿open Combinator
+open System.IO
 
 // SVG stuff
 let WIDTH = 400
@@ -68,11 +69,11 @@ let pexprs: Parser<Exprs> =
 
 let grammar = pleft pexprs peof
 
-let parse (i: string) : Exprs =
+let parse (i: string) : Exprs option=
     let input = prepare i
     match grammar input with
-    | Success (ast,_) -> ast
-    | Failure _ -> []
+    | Success (ast,_) -> Some ast
+    | Failure _ -> None
 
 //eval
 
@@ -86,25 +87,43 @@ let evalColor (c: Color) : string =
     // | Purple -> "rgb(73, 0, 157)"
 
 
-let evalExpr (e: Expr) : string = 
+let evalExpr (t: float) (e: Expr) : string = 
     //printfn "%o" e
     match e with
     | Pendulum (color, length, pen) ->
-        let stroke_str: string = match pen with
-                                 | True -> evalColor color
-                                 | False -> "none"
-        sprintf "<circle cx=\"%d\" cy=\"%d\" r=\"%d\" fill=\"none\" stroke=\"%s\" />" (WIDTH/2) (HEIGHT/2) length stroke_str
+        let color_str = 
+            match color with
+            | Red -> "red"
+            | Blue -> "blue"
+        
+        //Billy, I'll let you do the honors of flixing your PI memorization abilities. 
+        let pi = 3.141
+        let angle = pi * t
+
+        let x = WIDTH/2 + int (float length * cos angle)
+        let y = HEIGHT/2 + int (float length * sin angle)
+
+        //Pendlum Line
+        let line = sprintf "<line x1=\"%d\" y1=\"%d\" x2=\"%d\" y2=\"%d\" stroke=\"%s\" stroke-width=\"2\" />" (WIDTH/2) (HEIGHT/2) x y color_str
+
+        //Circle
+        let circle = sprintf "<circle cx=\"%d\" cy=\"%d\" r=\"5\" fill=\"%s\" />" x y color_str
+
+        line + "\n" + circle
 
 //for multiple pends 
     //| Pendulums (_, _) -> ""
 
-let eval (es: Exprs) : string =
-    // printfn "%A" es
-    let svgs = es |> List.map evalExpr
-    let svg_inner = System.String.Join("\n", svgs)
-    // printfn "%s" svg_inner
-    SVG_PREFIX + svg_inner + SVG_SUFFIX
+let eval (es: Exprs) : string list =
+    List.init 10 (fun i ->
+        let t = float i / 9.0
+        let svgs = es |> List.map (evalExpr t)
+        let svg_inner = System.String.Join("\n", svgs)
+        // printfn "%s" svg_inner
+        SVG_PREFIX + svg_inner + SVG_SUFFIX
 
+    )
+        
 //usage
 // let usage : int =
 //     printfn "Proper input: 'pendulum <Color> <int> <bool>'"
@@ -114,8 +133,25 @@ let eval (es: Exprs) : string =
 
 let main argv =
     //try 
-    let i = argv[0]
-    printfn "%s" (eval (parse i))
-    0
-    //with
+    if argv.Length = 0 then
+        printfn "Provide inputs"
+        1
+    else
+        match parse argv.[0] with 
+        | Some ast -> 
+            let svgs = eval ast
+
+            for i in 0 .. svgs.Length - 1 do
+                let filename = sprintf "pendulum_%d.svg" i
+                File.WriteAllText(filename, svgs.[i])
+                printfn "Generated %s" filename
+            0
+        
+        | None -> 
+            printfn "Invalid input"
+            1
+
     //| _ -> usage
+
+    // after running the project, it genrated the 10 svgs included in the folder. 
+    
