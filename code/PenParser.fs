@@ -2,6 +2,7 @@ module PenParser
 
 open Combinator
 
+type Coordinate = {x: int; y: int}
 //ast
 type Color =
 | Red
