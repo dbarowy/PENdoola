@@ -49,12 +49,10 @@
 %--------------------------------------------------------------------------------------------------------- 
   
 % DON'T CHANGE ANYTHING ABOVE HERE   
- 
-% Edit below as instructed  
    
-\title{PENdoola Language Specification} % Replace SnappyLanguageName with your project's name 
+\title{PENdoola Language Specification}
   
-\author{Hussien Tannira \and Billy Asel} % Replace these with real partner names.   
+\author{Hussien Tannira \and Billy Asel} 
  
 \begin{document}  
      
@@ -62,29 +60,25 @@
   
 \subsection*{Introduction}   
  
-\todo[inline]{A classic English proverb says, “beauty is in the eye of the beholder.” I disagree. Rather, Teddy Roosevelt states it better, “The man in the arena deserves the credit.” To put it simply, to create is to feel the weight of art, but the problem is that many forms of creation are hard or limited. In this regard, our project aims to create a programming language that generates mathematical art through systems of interconnected drawing pendulums. Using this language, users will be able to define the pendulums with different lengths, speeds, angles, positions, and colors. These inputs produce a circle that can simulate real-world physics* to draw eye-appealing art along its traced path.
-
-We believe that this program should use its own implemented language because this language will hold within it the laws and rules needed to create the necessary motions needed to produce the pendulums. So instead of having the user define the laws of physics and maths needed, they will be able to use the language to implement that instead, which makes the process easier for the user and gives them the chance to be more creative. 
-
+{A classic English proverb says, “beauty is in the eye of the beholder.” I disagree. Rather, Teddy Roosevelt states it better, “The man in the arena deserves the credit.” To put it simply, to create is to feel the weight of art, but the problem is that many forms of creation are hard or limited. In this regard, our project aims to create a programming language that generates mathematical art through systems of interconnected drawing pendulums. Using this language, users will be able to define the pendulums with different lengths, speeds, angles, positions, and colors. These inputs produce a circle that can simulate real-world physics* to draw eye-appealing art along its traced path. \newline \newline
+We believe that this program should use its own implemented language because this language will hold within it the laws and rules needed to create the necessary motions needed to produce the pendulums. So instead of having the user define the laws of physics and maths needed, they will be able to use the language to implement that instead, which makes the process easier for the user and gives them the chance to be more creative. \newline \newline
 *hopefully, otherwise maybe our own deal
 
 }  
    
 \subsection*{Design Principles} 
   
-\todo[inline]{We want our language to be simple yet give the user the ability to create complex artwork with the need to understand the mathematics behind the pendulums. Since each pendulum will have its properties such as length and speed, recursion will allow users to create way more complex designs by repeatedly attaching the pendulums by repeatedly attaching pendulums according to the requested pattern and properties, while looser syntax will give users different ways to express similar instructions, such as defining pendulums individually or using shorthand commands and similar default values. We are hoping that the language will have grammar that supports these different expressions and a parser that recognizes valid programs and converts them into ASTs, which the evaluator will then interpret and use to perform the math computations to calculate the position and movement of the pendulums to create the geometric artwork.}   
+{We want our language to be simple yet give the user the ability to create complex artwork with the need to understand the mathematics behind the pendulums. Since each pendulum will have its properties such as length and speed, recursion will allow users to create way more complex designs by repeatedly attaching the pendulums by repeatedly attaching pendulums according to the requested pattern and properties, while looser syntax will give users different ways to express similar instructions, such as defining pendulums individually or using shorthand commands and similar default values. We are hoping that the language will have grammar that supports these different expressions and a parser that recognizes valid programs and converts them into ASTs, which the evaluator will then interpret and use to perform the math computations to calculate the position and movement of the pendulums to create the geometric artwork.}   
  
 \subsection*{Examples}  
    
-\todo[inline]{Example 1: pendulum 100 Red true pendulum 80 Green false pendulum 40 Indigo true
+{Example 1: pendulum 100 Red true pendulum 80 Green false pendulum 40 Indigo true
 
-This program would output a system of three connected pendulums of descending lengths (100,80,40), With the specified colors and would draw on the end of the pendulums based on the boolean values provided. 
-
+This program would output a system of three connected pendulums of descending lengths (100,80,40), With the specified colors and would draw on the end of the pendulums based on the boolean values provided. \newline \newline
 \medskip
 Example 2: 12 pendulums 50 Blue true
 
-A system of 12 blue pendulums at length 50 that would all draw their paths
-
+A system of 12 blue pendulums at length 50 that would all draw their paths \newline \newline
 \medskip
 Example 3: 14 pendulums (100-4 * n) {255 - 18 * n, 0, 18 * n}, (n%2 = 1)
 
@@ -93,7 +87,7 @@ A system of 14 pendulums that are created according to the defined functions.
   
 \subsection*{Language Concepts}   
  
-\todo[inline]{Primitives: Color {r,g,b}, Boolean (pen), Num (length)
+{Primitives: Color {r,g,b}, Boolean (pen), Num (length)
 Combining Forms: Line, Pendulum
 
 The core concepts that a user would need to understand when writing the programs are how to formulate the System of pendulums and how to define them to achieve the desired look. They would need to know how to create the pendulum, such as using the numerical values of their length and the color values, as well as the boolean value for whether or not they would like the pendulum to draw its path. This would require them to use the combined form of the pendulum as a way to combine all these primitives into one object, And that object into a series of objects that create the system of pendulums.
@@ -102,34 +96,34 @@ The core concepts that a user would need to understand when writing the programs
    
 \subsection*{(in)Formal Syntax} 
   
-\todo[inline]{
+{
 
 \quad The essential frame of the language is a multifaceted way to create a series of interconnected pendulums. One way to define the connected pendulums would be to define them one at a time, such as in Example 1. Another way to define the pendulums would be to have a count and then some pendulums with the same characteristics, such as in Example 2. The Third and final way that you could define the series of pendulums would be to define the count with the number, like in example 2, but to use functions to vary the characteristics of the pendulums as you define them.
 
 
-\quad Preferably, users would be able to combine multiple of the three ways of forming the series of pendulums to create the system however they would like. This would require a recursive parser wherein the Pendoola parser could call itself as well.
-
-\begin{verbatim}
-BNF Sketch
-
-<pendoola> ::= <pendulum><pendoola> | <pendulums><pendoola> | <pendulum> | <pendulums>
-
-<pendulum> ::= pendulum <number> <color> <boolean>
-
-<pendulums> ::= <number> pendulums <number> <color> <boolean>
-
-<color> ::= Red | Orange | Yellow | Green | Blue | Indigo | Violet
-
-<number> ::= n ∈ Z+
-
-<boolean> ::= true | false
-\end{verbatim}
+\quad Preferably, users would be able to combine multiple of the three ways of forming the series of pendulums to create the system however they would like. This would require a recursive parser wherein the PENdoola parser could call itself as well.
 
 }
+
+\begin{verbatim}
+ BNF Sketch
+
+ <pendoola> ::= <pendulum><pendoola> | <pendulums><pendoola> | <pendulum> | <pendulums>
+
+ <pendulum> ::= pendulum <number> <color> <boolean>
+
+ <pendulums> ::= <number> pendulums <number> <color> <boolean>
+
+ <color> ::= Red | Orange | Yellow | Green | Blue | Indigo | Violet
+
+ <number> ::= n is in Z+
+
+ <boolean> ::= true | false
+\end{verbatim}
  
 \subsection*{Semantics}  
    
-\todo[inline]{
+{
 i. Primitive kinds of values: The language will use numbers to define pendulum lengths and colors, as well as the count in a multi-pendulum definition, to determine the appearance of their paths, and Boolean to control whether each pendulum draws as it moves. 
 
 ii. Combining Forms: The lines and the pendulums are. Pendulums consist of lines with specified portions and can be connected sequentially. Therefore, users can define them individually or generate multiple identical pendulums at once.
@@ -140,6 +134,36 @@ iii. Program Evaluation:
 
 \quad B. Output: The parser will convert the instructions into an AST, which the evaluator uses to calculate the pendulum positions over time; therefore, the resulting paths are drawn on the screen. So, “5 pendulums 100 blue true” will produce five connected rotating pendulums, whose endpoints trace a blue pattern.
 } 
-  
+
+Input:
+The input of the language is a program file of .pdl (undecided suffix). The program would follow the grammar outlined in the BNF.. \newline \newline
+
+Program Evaluation Breakdown:
+The AST of the language is a breakdown of the component pendulums as outlined in the program, it is an ordered list in the same way it’d show up in the output of the program (where the first pendulum in the AST, is the pendulum connected to the origin point. \newline \newline
+Early in the development of our evaluator, we will try to see if we can make single pendulum and double pendulum systems work. Our evaluation should create elements in a pendulum system (pendulums), and calculate a list of coordinates at which the ends of the pendulum will reach (via Lagrangian multi-pendulum maths).
+\begin{verbatim}
+       Math basis link: https://www.youtube.com/watch?v=tc2ah-KnDXw
+\end{verbatim}
+
+Essentially, the evaluator can create a list of Pendulums such that each Pendulum has an Origin coordinate (x1,y1) and an endpoint (x2,y2). If the origin of the first pendulum is (0,0), it should be possible to calculate the rest of the points using theta and length values.
+
+\begin{verbatim}
+Let length = L
+Calculate the endpoint x value 
+    x2 = x1 + sin(theta) * L
+
+Now, knowing x1,x2,y1, and length, calculate the value of y2
+    sqrt((x2-x1)2 + (y2-y1)2) = L 
+    ((x2-x1)2 + (y2-y1)2) = L2
+    (y2-y1)2= L2-(x2-x1)2
+    y2-y1= sqrt(L2-(x2-x1)2)
+    y2 = sqrt(L2-(x2-x1)2) + y1
+\end{verbatim}
+
+This is unfortunately the easy part, because actually getting the theta value for individual time stamps is very hard :( \newline \newline
+Calculating the theta value (in a way that is aligned with how physics works in the real world) would be the harder part which would require looking at composite momentum and applying that momentum current velocity of the pendulum we’re looking at. \newline \newline
+The more simple way we'd probably start with this is just to figure out single pendulum mechanics, which is more so just a sine wave, and whether or not we want to have diminishing velocity, Wherein the pendulum would eventually stop, or would we want to have a lossless system that just dies after a certain amount of time? \newline \newline
+The actual output of the program would, in its final form, be an .mp4 video file from ffmpeg, which would be created by converting a set of .svg files using Imagemagick. Thus, the onus on us is to create an accurate frame-by-frame representation (30 fps) of the movement of the pendulums, with lines drawn between the endpoints which have a Pen value of true. 
+
 % DO NOT DELETE ANYTHING BELOW THIS LINE   
 \end{document} 
