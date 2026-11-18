@@ -146,7 +146,7 @@ let main argv =
             for i in 0 .. svgs.Length - 1 do
                 let filename = sprintf "pendulum_%d.svg" i
                 File.WriteAllText(filename, svgs.[i])
-                printfn "Generated %s" filename
+                //printfn "Generated %s" filename
             0
         
         | None -> 

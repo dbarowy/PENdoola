@@ -20,6 +20,10 @@ let evalLine (x1: int)(y1: int)(x2: int)(y2: int)(c: string) : string =
 let evalPend (x1: int)(y1: int)(x2: int)(y2: int)(c: string) : string =
     evalLine x1 y1 x2 y2 c + "\n" + evalCircle x2 y2 c
 
+let foldPair (pair: Coordinate * Coordinate): string =
+    match pair with
+    | {x = x1;y = y1}, {x = x2;y = y2} -> evalLine x1 y1 x2 y2 "red"
+
 let evalColor (c: Color) : string =
     match c with
     | Red -> "rgb(255,0,0)"
@@ -43,6 +47,7 @@ let evalExpr (t: float) (e: Expr) : string * Coordinate =
         //but will not continue to go over, instead it will swing back and forth. 
         // Essentially, if π × t (modded) > π, then it will do π - (π × t mod π).
         let pi = 3.141_5926535_8979_323_846264_3383
+        //eventually, encode stronger angle logic?
         let angle : float = 
             if pi * t % (2.0 * pi) > pi then pi - pi * t % pi
             else pi * t % (2.0 * pi)
@@ -74,23 +79,37 @@ let evalExpr (t: float) (e: Expr) : string * Coordinate =
 //         //we will need a string of lines that stay on the screen, I'm thinking we have a string that we build with each iteration
 //         //So maybe we have constant x coord, y coord, and string which can be appended to make that line, 
 //         //this will also probably be helpful later to connect lines??
-let evalTrail (es: Exprs): string =
-    ""
+
+//Takes a tuple of coordinates and color and makes line? Function for list fold
+let coordPairs (es: Exprs)(i: int)(penNumber: int)(acc: Coordinate * Coordinate list): Coordinate * Coordinate list =
+
+    let svgs, coords = List.unzip (es |> List.map (evalExpr i))
+    let x: Coordinate = {x=0;y=0}
+    acc
         
 
 let eval (es: Exprs) : string list =
-    List.init 20 (fun i ->
-        let t = float i / 4.0
+    List.init 20 (fun i -> //20 placeholder for total frames, or seconds * 30 
+        let t = float i / 4.0 //4.0 placeholder for 1/2 period in frames
         // let svgs = es |> List.map (evalExpr t)
         let svgs, coords = List.unzip (es |> List.map (evalExpr t))
         let svg_inner = System.String.Join("\n", svgs)
+        if i>0 then
+            //Pendulum by pendulum (check if draw = true [later])
+            //Get list of coordinate pairs for pendulum
+            let pairs : (Coordinate * Coordinate) list = [ {x=1;y=1}, {x=1;y=1} ]
+            //Fold coordinate pairs into single trail string
+            let trail : string = List.fold (fun acc cc -> acc + "\n" + foldPair cc) "" pairs
+            // evalTrail()
+            SVG_PREFIX + svg_inner + trail + SVG_SUFFIX
+        else
+            SVG_PREFIX + svg_inner + SVG_SUFFIX
+
         //we will need a string of lines that stay on the screen, I'm thinking we have a string that we build with each iteration
         //So maybe we have constant x coord, y coord, and string which can be appended to make that line, 
         //this will also probably be helpful later to connect lines??
-        let svg_inner = System.String.Join("\n", svgs)
         
         
         // let svg_inner_plus_trail = svg_inner + trail
-        SVG_PREFIX + svg_inner + SVG_SUFFIX
     )
         
