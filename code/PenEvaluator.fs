@@ -10,6 +10,15 @@ let SVG_PREFIX = "<svg width=\"400\" height=\"400\" xmlns=\"http://www.w3.org/20
 let SVG_SUFFIX = "</svg>\n"
 
 //eval
+//Simplifying svg encoding for lines and strings as helper methods
+let evalCircle (x: int)(y: int)(c: string) : string = 
+    sprintf "<circle cx=\"%d\" cy=\"%d\" r=\"5\" fill=\"%s\" />" x y c
+
+let evalLine (x1: int)(y1: int)(x2: int)(y2: int)(c: string) : string =
+    sprintf "<line x1=\"%d\" y1=\"%d\" x2=\"%d\" y2=\"%d\" stroke=\"%s\" stroke-width=\"2\" />" x1 y1 x2 y2 c
+
+let evalPend (x1: int)(y1: int)(x2: int)(y2: int)(c: string) : string =
+    evalLine x1 y1 x2 y2 c + "\n" + evalCircle x2 y2 c
 
 let evalColor (c: Color) : string =
     match c with
@@ -21,8 +30,8 @@ let evalColor (c: Color) : string =
     // | Purple -> "rgb(73, 0, 157)"
 
 
-let evalExpr (t: float) (e: Expr) : string = 
-    //printfn "%o" e
+let evalExpr (t: float) (e: Expr) : string * Coordinate =  
+    //probably will have to add a coordinate pair in the feed to connect multiple pendulums
     match e with
     | Pendulum (color, length, pen) ->
         let color_str = 
@@ -30,37 +39,58 @@ let evalExpr (t: float) (e: Expr) : string =
             | Red -> "red"
             | Blue -> "blue"
         
-        //Billy, I'll let you do the honors of flexing your PI memorization abilities. I won't go too far lol 
+        //The logic here is to create a set of equations where π × t will go from 90° on one side to 90° on the other side, 
+        //but will not continue to go over, instead it will swing back and forth. 
+        // Essentially, if π × t (modded) > π, then it will do π - (π × t mod π).
         let pi = 3.141_5926535_8979_323_846264_3383
-        let angle = pi * t
+        let angle : float = 
+            if pi * t % (2.0 * pi) > pi then pi - pi * t % pi
+            else pi * t % (2.0 * pi)
 
+        //For future multi-pendulum systems, we're going to need to change width/2 and height/2 for changeable variables. 
         let x = WIDTH/2 + int (float length * cos angle)
         let y = HEIGHT/2 + int (float length * sin angle)
+        //let x = prevPendX + int (float length * cos angle)
+        //let y = prevPendY + int (float length * cos angle)
 
-        //Pendlum Line
-        let line = sprintf "<line x1=\"%d\" y1=\"%d\" x2=\"%d\" y2=\"%d\" stroke=\"%s\" stroke-width=\"2\" />" (WIDTH/2) (HEIGHT/2) x y color_str
+        //Pendlum Line || future note: will have to switch ot WIDTH/2 and HEIGHT/2 for changeable variables
+        //evalPend combines evalLine and evalCircle so the eval is shortened
+        let ret : string = evalPend (WIDTH/2) (HEIGHT/2) x y color_str
+        //let ret : string = evalPend prevPendX prevPendX x y color_str
 
-        //Circle
-        let circle = sprintf "<circle cx=\"%d\" cy=\"%d\" r=\"5\" fill=\"%s\" />" x y color_str
+        let endpoint : Coordinate = {x = x; y = y}
+        ret, endpoint
 
-        line + "\n" + circle
 
 //for multiple pends 
     //| Pendulums (_, _) -> ""
 
+// let eval (es: Exprs) : string list =
+//     List.init 10 (fun i ->
+//         let t = float i / 9.0
+//         let svgs = es |> List.map (evalExpr t)
+//         let svg_inner = System.String.Join("\n", svgs)
+//         SVG_PREFIX + svg_inner + SVG_SUFFIX
+//         //we will need a string of lines that stay on the screen, I'm thinking we have a string that we build with each iteration
+//         //So maybe we have constant x coord, y coord, and string which can be appended to make that line, 
+//         //this will also probably be helpful later to connect lines??
+let evalTrail (es: Exprs): string =
+    ""
+        
+
 let eval (es: Exprs) : string list =
-    let path : string = ""
-    let x = 0
-    let y = 0
-    List.init 10 (fun i ->
-        let t = float i / 9.0
-        let svgs = es |> List.map (evalExpr t)
+    List.init 20 (fun i ->
+        let t = float i / 4.0
+        // let svgs = es |> List.map (evalExpr t)
+        let svgs, coords = List.unzip (es |> List.map (evalExpr t))
         let svg_inner = System.String.Join("\n", svgs)
-        printfn "%s" svg_inner
-        SVG_PREFIX + svg_inner + SVG_SUFFIX
         //we will need a string of lines that stay on the screen, I'm thinking we have a string that we build with each iteration
         //So maybe we have constant x coord, y coord, and string which can be appended to make that line, 
         //this will also probably be helpful later to connect lines??
+        let svg_inner = System.String.Join("\n", svgs)
         
+        
+        // let svg_inner_plus_trail = svg_inner + trail
+        SVG_PREFIX + svg_inner + SVG_SUFFIX
     )
         
