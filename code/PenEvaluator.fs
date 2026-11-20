@@ -81,35 +81,49 @@ let evalExpr (t: float) (e: Expr) : string * Coordinate =
 //         //this will also probably be helpful later to connect lines??
 
 //Takes a tuple of coordinates and color and makes line? Function for list fold
-let coordPairs (es: Exprs)(i: int)(penNumber: int)(acc: Coordinate * Coordinate list): Coordinate * Coordinate list =
+let rec coordPairs (es: Exprs)(i: int)(penNumber: int)(acc: (Coordinate * Coordinate) list)(halfPeriodFrames: float): (Coordinate * Coordinate) list =
+    //Base case, just return the accumulator
+    if i = 0 then acc
+    //Recursive step
+    else
+        let t1 = float i / halfPeriodFrames
+        let t2 = float (i-1) / halfPeriodFrames
+        let svgs, coords = List.unzip (es |> List.map (evalExpr t1))
+        let svg2, coords2 = List.unzip (es |> List.map (evalExpr t2))
+        let x: Coordinate * Coordinate = coords[penNumber], coords2[penNumber]
 
-    let svgs, coords = List.unzip (es |> List.map (evalExpr i))
-    let x: Coordinate = {x=0;y=0}
-    acc
+        //Recursively call the function
+        let reccall : (Coordinate * Coordinate) list = coordPairs es (i-1) penNumber acc halfPeriodFrames
+
+        //After recursive call is done, add the recursive called list, and then coordinate pair pair from this call and send it all up
+        acc @ reccall @ [x]
         
 
 let eval (es: Exprs) : string list =
-    List.init 20 (fun i -> //20 placeholder for total frames, or seconds * 30 
-        let t = float i / 4.0 //4.0 placeholder for 1/2 period in frames
-        // let svgs = es |> List.map (evalExpr t)
+    let totalFrames = 20
+    let halfPeriodFrames : float = 10
+    List.init totalFrames (fun i -> //20 placeholder for total frames, or seconds * 30 
+        let t = float i / halfPeriodFrames //4.0 placeholder for 1/2 period in frames
+        // svgs in this case is the strings of all pendulums, but when we are making the trails we will have to go pendulum by pendulum
         let svgs, coords = List.unzip (es |> List.map (evalExpr t))
         let svg_inner = System.String.Join("\n", svgs)
         if i>0 then
             //Pendulum by pendulum (check if draw = true [later])
-            //Get list of coordinate pairs for pendulum
-            let pairs : (Coordinate * Coordinate) list = [ {x=1;y=1}, {x=1;y=1} ]
-            //Fold coordinate pairs into single trail string
-            let trail : string = List.fold (fun acc cc -> acc + "\n" + foldPair cc) "" pairs
-            // evalTrail()
+            //If we're going pendulum by pendulum do we need to do another list fold for each pendulum?
+            
+            //This is just calling and storing the function which creates the list of coordinate pairs
+            let pairs : (Coordinate * Coordinate) list = coordPairs es i 0 [] halfPeriodFrames
+            
+            //Takes the list of coordinate pairs and folds it into a single string to be printed
+            let trail : string = List.fold (fun acc cpair -> acc + "\n" + foldPair cpair) "" pairs
+            
+            //Take the completed string and then put it into the return string to generate the svg
             SVG_PREFIX + svg_inner + trail + SVG_SUFFIX
         else
+            //This is essentially just the case for the first frame where there is no trail, 
+            //lowkey don't even need it? But it makes the logic easier in such a way where you 
+            //don't get stuck in the awkward position of having to not look backward
             SVG_PREFIX + svg_inner + SVG_SUFFIX
 
-        //we will need a string of lines that stay on the screen, I'm thinking we have a string that we build with each iteration
-        //So maybe we have constant x coord, y coord, and string which can be appended to make that line, 
-        //this will also probably be helpful later to connect lines??
-        
-        
-        // let svg_inner_plus_trail = svg_inner + trail
     )
         
