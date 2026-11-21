@@ -11,6 +11,11 @@ let SVG_SUFFIX = "</svg>\n"
 
 //eval
 //Simplifying svg encoding for lines and strings as helper methods
+let evalPen (pen: Pen) : bool =
+    match pen with
+    | True -> true
+    | False -> false
+
 let evalCircle (x: int)(y: int)(c: string) : string = 
     sprintf "<circle cx=\"%d\" cy=\"%d\" r=\"5\" fill=\"%s\" />" x y c
 
@@ -20,28 +25,25 @@ let evalLine (x1: int)(y1: int)(x2: int)(y2: int)(c: string) : string =
 let evalPend (x1: int)(y1: int)(x2: int)(y2: int)(c: string) : string =
     evalLine x1 y1 x2 y2 c + "\n" + evalCircle x2 y2 c
 
-let foldPair (pair: Coordinate * Coordinate): string =
+let foldPair (color: string)(pair: Coordinate * Coordinate): string =
     match pair with
-    | {x = x1;y = y1}, {x = x2;y = y2} -> evalLine x1 y1 x2 y2 "red"
+    | {x = x1;y = y1}, {x = x2;y = y2} -> evalLine x1 y1 x2 y2 color
 
 let evalColor (c: Color) : string =
     match c with
-    | Red -> "rgb(255,0,0)"
-    | Blue -> "rgb(0,0,255)"
-    // | Yellow -> "rgb(242, 255, 0)"
-    // | Green -> "rgb(0,255,0)"
-    // | Orange -> "rgb(0,255,0)"
-    // | Purple -> "rgb(73, 0, 157)"
+    | Red -> "red"
+    | Blue -> "blue"
+    // | Yellow -> "yellow"
+    // | Green -> "green"
+    // | Orange -> "orange"
+    // | Purple -> "purple"
 
 
 let evalExpr (t: float) (e: Expr) : string * Coordinate =  
     //probably will have to add a coordinate pair in the feed to connect multiple pendulums
     match e with
     | Pendulum (color, length, pen) ->
-        let color_str = 
-            match color with
-            | Red -> "red"
-            | Blue -> "blue"
+        let color_str = evalColor color
         
         //The logic here is to create a set of equations where π × t will go from 90° on one side to 90° on the other side, 
         //but will not continue to go over, instead it will swing back and forth. 
@@ -70,15 +72,6 @@ let evalExpr (t: float) (e: Expr) : string * Coordinate =
 //for multiple pends 
     //| Pendulums (_, _) -> ""
 
-// let eval (es: Exprs) : string list =
-//     List.init 10 (fun i ->
-//         let t = float i / 9.0
-//         let svgs = es |> List.map (evalExpr t)
-//         let svg_inner = System.String.Join("\n", svgs)
-//         SVG_PREFIX + svg_inner + SVG_SUFFIX
-//         //we will need a string of lines that stay on the screen, I'm thinking we have a string that we build with each iteration
-//         //So maybe we have constant x coord, y coord, and string which can be appended to make that line, 
-//         //this will also probably be helpful later to connect lines??
 
 //Takes a tuple of coordinates and color and makes line? Function for list fold
 let rec coordPairs (es: Exprs)(i: int)(penNumber: int)(acc: (Coordinate * Coordinate) list)(halfPeriodFrames: float): (Coordinate * Coordinate) list =
@@ -97,25 +90,36 @@ let rec coordPairs (es: Exprs)(i: int)(penNumber: int)(acc: (Coordinate * Coordi
 
         //After recursive call is done, add the recursive called list, and then coordinate pair pair from this call and send it all up
         acc @ reccall @ [x]
-        
+
+let evalPendTrail (es: Exprs)(i: int)(halfPeriodFrames: float)(penNumber: int): string =
+    //This is just calling and storing the function which creates the list of coordinate pairs
+    let pairs : (Coordinate * Coordinate) list = coordPairs es i penNumber [] halfPeriodFrames
+    match es[penNumber] with
+    | Pendulum(color,length,pen) ->
+        //Different colors! and pen if
+        if evalPen pen then
+            let foldPair2 = foldPair (evalColor color)
+            //Takes the list of coordinate pairs and folds it into a single string to be printed
+            List.fold (fun acc cpair -> acc + "\n" + foldPair2 cpair) "" pairs
+        else ""
 
 let eval (es: Exprs) : string list =
-    let totalFrames = 20
+    let totalFrames : int = 20
     let halfPeriodFrames : float = 10
     List.init totalFrames (fun i -> //20 placeholder for total frames, or seconds * 30 
         let t = float i / halfPeriodFrames //4.0 placeholder for 1/2 period in frames
         // svgs in this case is the strings of all pendulums, but when we are making the trails we will have to go pendulum by pendulum
         let svgs, coords = List.unzip (es |> List.map (evalExpr t))
         let svg_inner = System.String.Join("\n", svgs)
+        let repeat = evalPendTrail es i halfPeriodFrames
         if i>0 then
             //Pendulum by pendulum (check if draw = true [later])
-            //If we're going pendulum by pendulum do we need to do another list fold for each pendulum?
             
-            //This is just calling and storing the function which creates the list of coordinate pairs
-            let pairs : (Coordinate * Coordinate) list = coordPairs es i 0 [] halfPeriodFrames
+            //List.init of size of the amount of pendulums
+            let penList = List.init coords.Length id
             
-            //Takes the list of coordinate pairs and folds it into a single string to be printed
-            let trail : string = List.fold (fun acc cpair -> acc + "\n" + foldPair cpair) "" pairs
+            //Folds the evaluation of each Pendulum, and puts it all into 1 (so we can have multiple pendulums)
+            let trail : string = List.fold (fun acc penNumber -> acc + "\n" + repeat penNumber ) "" penList
             
             //Take the completed string and then put it into the return string to generate the svg
             SVG_PREFIX + svg_inner + trail + SVG_SUFFIX
@@ -124,6 +128,5 @@ let eval (es: Exprs) : string list =
             //lowkey don't even need it? But it makes the logic easier in such a way where you 
             //don't get stuck in the awkward position of having to not look backward
             SVG_PREFIX + svg_inner + SVG_SUFFIX
-
     )
         
