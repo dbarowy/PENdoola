@@ -20,7 +20,7 @@ type Pen =
 
 type Expr =
 | Pendulum of Color * Num * Pen
-//| Pendulums of Num * Expr
+| Pendulums of Num * Color * Num * Pen
 
 type Exprs = Expr List
 
@@ -46,27 +46,40 @@ let pen : Parser<Pen> =
     //can have fun here, potentially add synonyms for draw and not draw, as well as erase? <- yes
 
 let length : Parser<Num> =
-    pmany0 pdigit |>> stringify |>> int
+    pmany1 pdigit |>> stringify |>> int
+    
+let numPens : Parser<Num> =
+    pmany1 pdigit |>> stringify |>> int
 
 let pendulum: Parser<Expr> =
     pseq
         (pright
-            (pstr "pendulum")
+            (pad (pstr "pendulum"))
             (pad color))
         (pseq
             (pad length)
             (pad pen)
-            (fun (a,b) -> (a, b)))
+            (fun (b,c) -> (b, c)))
         (fun (a,(b,c)) -> Pendulum (a, b, c))
 
 
-// let pendulums: Parser<Expr> =
-//     failwith "not done"
-
+let pendulums: Parser<Expr> =
+    pseq
+        (pseq
+            (pleft
+                (pad numPens)
+                (pad(pstr "pendulums")))
+            (pad color)
+            (fun (a,b) -> (a, b)))
+        (pseq
+            (pad length)
+            (pad pen)
+            (fun (c,d) -> (c, d)))
+        (fun ((a,b),(c,d)) -> Pendulums (a, b, c, d))
 
 
 let pexprs: Parser<Exprs> = 
-    pmany0 (pendulum) //<|> pendulums) 
+    pmany0 (pendulum <|> pendulums)
 
 let grammar = pleft pexprs peof
 
