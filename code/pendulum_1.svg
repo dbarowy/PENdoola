@@ -1,17 +1,17 @@
-<svg width="400" height="400" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<line x1="200" y1="200" x2="228" y2="209" stroke="red" stroke-width="2" />
-<circle cx="228" cy="209" r="5" fill="red" />
-<line x1="228" y1="209" x2="256" y2="218" stroke="red" stroke-width="2" />
-<circle cx="256" cy="218" r="5" fill="red" />
-<line x1="256" y1="218" x2="284" y2="227" stroke="red" stroke-width="2" />
-<circle cx="284" cy="227" r="5" fill="red" />
-<line x1="284" y1="227" x2="312" y2="236" stroke="red" stroke-width="2" />
-<circle cx="312" cy="236" r="5" fill="red" />
+<svg width="800" height="800" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<line x1="400" y1="400" x2="428" y2="409" stroke="red" stroke-width="2" />
+<circle cx="428" cy="409" r="5" fill="red" />
+<line x1="428" y1="409" x2="456" y2="418" stroke="red" stroke-width="2" />
+<circle cx="456" cy="418" r="5" fill="red" />
+<line x1="456" y1="418" x2="484" y2="427" stroke="red" stroke-width="2" />
+<circle cx="484" cy="427" r="5" fill="red" />
+<line x1="484" y1="427" x2="512" y2="436" stroke="red" stroke-width="2" />
+<circle cx="512" cy="436" r="5" fill="red" />
 
-<line x1="228" y1="209" x2="230" y2="200" stroke="red" stroke-width="2" />
+<line x1="428" y1="409" x2="430" y2="400" stroke="red" stroke-width="2" />
 
-<line x1="256" y1="218" x2="260" y2="200" stroke="red" stroke-width="2" />
+<line x1="456" y1="418" x2="460" y2="400" stroke="red" stroke-width="2" />
 
-<line x1="284" y1="227" x2="290" y2="200" stroke="red" stroke-width="2" />
+<line x1="484" y1="427" x2="490" y2="400" stroke="red" stroke-width="2" />
 
-<line x1="312" y1="236" x2="320" y2="200" stroke="red" stroke-width="2" /></svg>
+<line x1="512" y1="436" x2="520" y2="400" stroke="red" stroke-width="2" /></svg>

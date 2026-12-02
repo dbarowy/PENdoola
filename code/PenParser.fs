@@ -3,30 +3,37 @@ module PenParser
 open Combinator
 
 type Coordinate = {x: int; y: int}
+type Variables = {WIDTH: int; HEIGHT: int; frames: int; halfPeriodFrames: int}
 //ast
 type Color =
 | Red
 | Blue
-// | Yellow
-// | Green
-// | Orange
-// | Purple
+| Yellow
+| Green
+| Orange
+| Purple
 
+type Char = char
 type Num = int
+type Name = string
 
 type Pen =
 | True
 | False
+//| Erase
 
 type Expr =
 | Pendulum of Color * Num * Pen
 | Pendulums of Num * Color * Num * Pen
+| Variable of Name * Num
 
 type Exprs = Expr List
 
 //usage
 let usage () : int =
-    printfn "Proper input: 'pendulum <Color> <int> <bool>'"
+    printfn "Proper input: 'pendulum <Color> <num> <bool>'\n
+                            or \n
+                            <num> pendulums <Color> <num> <bool>"
     exit 1
 
 //parser
@@ -34,22 +41,35 @@ let usage () : int =
 let pad p = pbetween pws0 p pws0
 let color: Parser<Color> =
     (pstr "red"    |>> fun _ -> Red)    <|>
-    (pstr "blue"   |>> fun _ -> Blue)  // <|>
-    // (pstr "green"  |>> fun _ -> Yellow)  <|>
-    // (pstr "green"  |>> fun _ -> Green)  <|>
-    // (pstr "green"  |>> fun _ -> Orange)  <|>
-    // (pstr "purple" |>> fun _ -> Purple)
+    (pstr "blue"   |>> fun _ -> Blue)  <|>
+    (pstr "green"  |>> fun _ -> Yellow)  <|>
+    (pstr "green"  |>> fun _ -> Green)  <|>
+    (pstr "green"  |>> fun _ -> Orange)  <|>
+    (pstr "purple" |>> fun _ -> Purple)
 
 let pen : Parser<Pen> =
     (pstr "true"   |>> fun _ -> True) <|>
     (pstr "false" |>> fun _ -> False)
+    // <|> (pstr "erase" |>> fun _ -> Erase)
     //can have fun here, potentially add synonyms for draw and not draw, as well as erase? <- yes
 
 let length : Parser<Num> =
     pmany1 pdigit |>> stringify |>> int
     
-let numPens : Parser<Num> =
-    pmany1 pdigit |>> stringify |>> int
+let numPens : Parser<Num> = length
+let value: Parser<Num> = length
+
+let char : Parser<Char> =
+    pchar 'a' <|> pchar 'b' <|> pchar 'c' <|> pchar 'd' <|> pchar 'e' <|>
+    pchar 'f' <|> pchar 'g' <|> pchar 'h' <|> pchar 'i' <|> pchar 'j' <|>
+    pchar 'k' <|> pchar 'l' <|> pchar 'm' <|> pchar 'n' <|> pchar 'o' <|>
+    pchar 'p' <|> pchar 'q' <|> pchar 'r' <|> pchar 's' <|> pchar 't' <|>
+    pchar 'u' <|> pchar 'v' <|> pchar 'w' <|> pchar 'x' <|> pchar 'y' <|>
+    pchar 'z' <|>
+    pchar '0' <|> pchar '1' <|> pchar '2' <|> pchar '3' <|> pchar '4' <|>
+    pchar '5' <|> pchar '6' <|> pchar '7' <|> pchar '8' <|> pchar '9'
+let name : Parser<Name> = 
+    pmany1 char |>> stringify
 
 let pendulum: Parser<Expr> =
     pseq
@@ -59,7 +79,7 @@ let pendulum: Parser<Expr> =
         (pseq
             (pad length)
             (pad pen)
-            (fun (b,c) -> (b, c)))
+            (fun (b,c) -> b, c))
         (fun (a,(b,c)) -> Pendulum (a, b, c))
 
 
@@ -70,16 +90,25 @@ let pendulums: Parser<Expr> =
                 (pad numPens)
                 (pad(pstr "pendulums")))
             (pad color)
-            (fun (a,b) -> (a, b)))
+            (fun (a,b) -> a, b))
         (pseq
             (pad length)
             (pad pen)
-            (fun (c,d) -> (c, d)))
+            (fun (c,d) -> c, d))
         (fun ((a,b),(c,d)) -> Pendulums (a, b, c, d))
+    
+
+let variable: Parser<Expr> =
+    pseq
+        (pleft
+            (pad name)
+            (pad (pchar '=')))
+        (pad value)
+        (fun (a,b) -> Variable(a,b))
 
 
 let pexprs: Parser<Exprs> = 
-    pmany0 (pendulum <|> pendulums)
+    pmany0 (pendulum <|> pendulums <|> variable)
 
 let grammar = pleft pexprs peof
 

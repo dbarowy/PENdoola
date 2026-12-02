@@ -1,20 +1,13 @@
 module PenEvaluator
 
 open PenEvaluatorHelp
-open Combinator
 open PenParser
-
-// SVG stuff
-let WIDTH = 400
-let HEIGHT = 400
-let SVG_PREFIX = "<svg width=\"400\" height=\"400\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">\n"
-let SVG_SUFFIX = "</svg>\n"
 
 let evalExpr (t: float) (e: Expr) (origin: Coordinate): string * Coordinate =  
     //probably will have to add a coordinate pair in the feed to connect multiple pendulums
     //instead of adding in evalExpr for multiple pendulums, I'm just going to make functionality to change exprs before it ever runs this
     match e with
-    | Pendulum (color, length, pen) ->
+    | Pendulum (color, length, _) ->
         let pi = 3.14159
         
         //The logic here is to create a set of equations where π × t will go from 90° on one side to 90° on the other side, 
@@ -38,6 +31,7 @@ let evalExpr (t: float) (e: Expr) (origin: Coordinate): string * Coordinate =
 
 //for multiple pends 
     | Pendulums (_, _, _, _) -> failwith "error"
+    | Variable (_,_) -> failwith "error"
 
 
 //Basically just coordpairs but without a bunch of the math part
@@ -45,7 +39,7 @@ let rec coordPairs (penNumber: int)(coordAcc: ((Coordinate list)list))(acc: (Coo
     //Base case, just return the accumulator
     match coordAcc with
     | [] -> color, acc
-    | oneTerm::[] -> color ,acc
+    | _ :: [] -> color ,acc
     | first :: second :: tail ->
         //If there are multiple frames left
         let pair = first[penNumber],second[penNumber]
@@ -71,13 +65,15 @@ let evalPendTrail (es: Exprs)(coordAcc: (Coordinate list) list): string=
     let ultCoordsList : (string * (Coordinate * Coordinate) list) list = List.init (List.length es) (fun penNumber ->
         //Returns the coordinate pairs for that penNumber in a list
         match es[penNumber] with
-        | Pendulum (color, length, pen) ->
+        | Pendulum (color, _, pen) ->
             match pen with
             | True -> 
                     coordPairs penNumber coordAcc [] (evalColor color)
             | False ->
                     coordPairs penNumber coordAcc [] "none"
+            // | Erase -> coordPairs penNumber coordAcc [] "white"
         | Pendulums (_, _, _, _) -> failwith "error"
+        | Variable (_, _) -> failwith "error"
     )
     List.fold (fun acc indCoordsList -> acc + "\n" + foldPairs indCoordsList) "" ultCoordsList
     
@@ -112,38 +108,58 @@ let rec stringMaker (frameNum: int)(halfPeriodFrames:float)(es:Exprs)(origin: Co
     if frameNum = 0 then
         match coordsAcc2 with
         | head::[] ->
-            let svg, coords = allPenEval decimalHalfPeriods es origin
+            let svg, _ = allPenEval decimalHalfPeriods es origin
             svg, ""
         | _ -> 
-            let svg, coords = allPenEval decimalHalfPeriods es origin
+            let svg, _ = allPenEval decimalHalfPeriods es origin
             //take coordsAcc (which now has all of the coordinates for every endpoint) and then ... and boom string!!
             //Just kidding, take coordsAcc, put it through a function which makes it into a list of a list of coordinate pairs: ((Coordinate * Coordinate) list) list
             //Wherein the cpair is two ends of a line, the list of cpairs is the trail for 1 pendulum, and the list of lists is all pendulums
             svg, evalPendTrail es coordsAcc2
     else
         //get the svgs and coords for the current frame with allPenEval
-        let nully, trail = stringMaker (frameNum - 1) halfPeriodFrames es origin coordsAcc2
+        let _, trail = stringMaker (frameNum - 1) halfPeriodFrames es origin coordsAcc2
         svgs, trail
 
-let rec exprsListCreater (es: Exprs) (exprAcc: Exprs): Exprs =
+let rec exprsListCreater (es: Exprs) (exprAcc: Exprs)(settings: Variables): Exprs * Variables =
     match es with
-    | [] -> exprAcc
+    | [] -> exprAcc, settings
     | e :: tail -> 
         match e with
-        | Pendulum (color, length, pen) -> exprsListCreater tail (exprAcc @ [e])
+        | Pendulum (_, _, _) -> exprsListCreater tail (exprAcc @ [e]) settings
         | Pendulums (num, color, length, pen) -> 
             let listy : Exprs = List.init num (fun i ->
                 Pendulum(color,length,pen)
             )
-            exprsListCreater tail (exprAcc @ listy)
+            exprsListCreater tail (exprAcc @ listy) settings
+        | Variable (name, value) ->
+            match name with
+            | "totalFrames" -> 
+                let settingsNew = {WIDTH = settings.WIDTH; HEIGHT= settings.HEIGHT; frames= value; halfPeriodFrames= settings.halfPeriodFrames}
+                exprsListCreater tail (exprAcc) settingsNew
+            | "frames" -> 
+                let settingsNew = {WIDTH = settings.WIDTH; HEIGHT= settings.HEIGHT; frames= value; halfPeriodFrames= settings.halfPeriodFrames}
+                exprsListCreater tail (exprAcc) settingsNew
+            | "halfPeriodFrames" ->
+                let settingsNew = {WIDTH = settings.WIDTH; HEIGHT= settings.HEIGHT; frames= settings.frames; halfPeriodFrames= value}
+                exprsListCreater tail (exprAcc) settingsNew
+            | "WIDTH" ->
+                let settingsNew = {WIDTH = value; HEIGHT= settings.HEIGHT; frames= settings.frames; halfPeriodFrames= settings.halfPeriodFrames}
+                exprsListCreater tail (exprAcc) settingsNew
+            | "HEIGHT" -> 
+                let settingsNew = {WIDTH = settings.WIDTH; HEIGHT= value; frames= settings.frames; halfPeriodFrames= settings.halfPeriodFrames}
+                exprsListCreater tail (exprAcc) settingsNew
+            | _ -> exprsListCreater tail (exprAcc) settings
 
 let eval (es: Exprs) : string list =
     //Before that whole eval, it should call a function that takes the exprs, and then if there is a "pendulums" call, it adds them to the exprs list repeated
-    let esNew = exprsListCreater es []
+    let defaultSettings : Variables = {WIDTH = 800; HEIGHT= 800; frames= 20; halfPeriodFrames= 10}
+    let esNew, settings = exprsListCreater es [] defaultSettings
+    let SVG_PREFIX, SVG_SUFFIX = svgPfixSfix settings.WIDTH settings.HEIGHT
     //These variables are just determine the length of the video and how fast the pendulum moves (currently measured in period but maybe in future it is velocity?)
-    let totalFrames : int = 20
-    let halfPeriodFrames : float = 10
-    let origin: Coordinate = {x = WIDTH/2; y = HEIGHT/2}
+    let totalFrames : int = settings.frames
+    let halfPeriodFrames : float = settings.halfPeriodFrames
+    let origin: Coordinate = {x = settings.WIDTH/2; y = settings.HEIGHT/2}
     List.init totalFrames (fun frameNum -> //20 placeholder for total frames, or seconds * 30 
         let pends, trail = stringMaker frameNum halfPeriodFrames esNew origin []
         let svgs_all = System.String.Join("\n", pends) + trail

@@ -17,10 +17,10 @@ let evalColor (c: Color) : string =
     match c with
     | Red -> "red"
     | Blue -> "blue"
-    // | Yellow -> "yellow"
-    // | Green -> "green"
-    // | Orange -> "orange"
-    // | Purple -> "purple"
+    | Yellow -> "yellow"
+    | Green -> "green"
+    | Orange -> "orange"
+    | Purple -> "purple"
 
 let evalCircle (x: int)(y: int)(c: string) : string = 
     sprintf "<circle cx=\"%d\" cy=\"%d\" r=\"5\" fill=\"%s\" />" x y c
@@ -37,3 +37,8 @@ let foldPair (color: string)(pair: Coordinate * Coordinate): string =
     | _ -> 
         match pair with
         | {x = x1;y = y1}, {x = x2;y = y2} -> evalLine x1 y1 x2 y2 color
+
+let svgPfixSfix (WIDTH: int)(HEIGHT: int): string * string =
+    let SVG_PREFIX: string = $"<svg width=\"%d{WIDTH}\" height=\"%d{HEIGHT}\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">\n"
+    let SVG_SUFFIX: string = "</svg>\n"
+    SVG_PREFIX, SVG_SUFFIX
