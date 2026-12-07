@@ -6,6 +6,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="FFMpegCore" Version="6.0.0" />
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.1" />
+  </ItemGroup>
+
+  <ItemGroup> 
+    <Compile Include="ProgramHelp.fs" />
     <Compile Include="Combinator.fs" />
     <Compile Include="PenParser.fs" />
     <Compile Include="PenEvaluatorHelp.fs" />

@@ -3,7 +3,8 @@ module PenParser
 open Combinator
 
 type Coordinate = {x: int; y: int}
-type Variables = {WIDTH: int; HEIGHT: int; frames: int; halfPeriodFrames: int}
+//The "settings" that the user can change with variable declarations
+type Variables = {WIDTH: int; HEIGHT: int; frames: int; halfPeriodFrames: int; backgroundColor: string}
 //ast
 type Color =
 | Red
@@ -16,16 +17,17 @@ type Color =
 type Char = char
 type Num = int
 type Name = string
+type Value = string
 
 type Pen =
 | True
 | False
-//| Erase
+| Erase
 
 type Expr =
 | Pendulum of Color * Num * Pen
 | Pendulums of Num * Color * Num * Pen
-| Variable of Name * Num
+| Variable of Name * Value
 
 type Exprs = Expr List
 
@@ -33,7 +35,9 @@ type Exprs = Expr List
 let usage () : int =
     printfn "Proper input: 'pendulum <Color> <num> <bool>'\n
                             or \n
-                            <num> pendulums <Color> <num> <bool>"
+                            '<num> pendulums <Color> <num> <bool>' \n
+                            or \n
+                            '<name> = <val>'"
     exit 1
 
 //parser
@@ -50,14 +54,13 @@ let color: Parser<Color> =
 let pen : Parser<Pen> =
     (pstr "true"   |>> fun _ -> True) <|>
     (pstr "false" |>> fun _ -> False)
-    // <|> (pstr "erase" |>> fun _ -> Erase)
+    <|> (pstr "erase" |>> fun _ -> Erase)
     //can have fun here, potentially add synonyms for draw and not draw, as well as erase? <- yes
 
 let length : Parser<Num> =
     pmany1 pdigit |>> stringify |>> int
     
 let numPens : Parser<Num> = length
-let value: Parser<Num> = length
 
 let char : Parser<Char> =
     pchar 'a' <|> pchar 'b' <|> pchar 'c' <|> pchar 'd' <|> pchar 'e' <|>
@@ -66,10 +69,19 @@ let char : Parser<Char> =
     pchar 'p' <|> pchar 'q' <|> pchar 'r' <|> pchar 's' <|> pchar 't' <|>
     pchar 'u' <|> pchar 'v' <|> pchar 'w' <|> pchar 'x' <|> pchar 'y' <|>
     pchar 'z' <|>
+    pchar 'A' <|> pchar 'B' <|> pchar 'C' <|> pchar 'D' <|> pchar 'E' <|>
+    pchar 'F' <|> pchar 'G' <|> pchar 'H' <|> pchar 'I' <|> pchar 'J' <|>
+    pchar 'K' <|> pchar 'L' <|> pchar 'M' <|> pchar 'N' <|> pchar 'O' <|>
+    pchar 'P' <|> pchar 'Q' <|> pchar 'R' <|> pchar 'S' <|> pchar 'T' <|>
+    pchar 'U' <|> pchar 'V' <|> pchar 'W' <|> pchar 'X' <|> pchar 'Y' <|>
+    pchar 'Z' <|>
     pchar '0' <|> pchar '1' <|> pchar '2' <|> pchar '3' <|> pchar '4' <|>
     pchar '5' <|> pchar '6' <|> pchar '7' <|> pchar '8' <|> pchar '9'
+
 let name : Parser<Name> = 
     pmany1 char |>> stringify
+
+let value: Parser<Name> = name
 
 let pendulum: Parser<Expr> =
     pseq
@@ -112,7 +124,7 @@ let pexprs: Parser<Exprs> =
 
 let grammar = pleft pexprs peof
 
-let parse (i: string) : Exprs option=
+let parse (i: string) : Exprs option =
     let input = prepare i
     match grammar input with
     | Success (ast,_) -> Some ast
