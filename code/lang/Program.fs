@@ -1,5 +1,5 @@
-﻿open PenParser
-open PenEvaluator
+﻿open Parser
+open Evaluator
 open ProgramHelp
 open System.IO
 

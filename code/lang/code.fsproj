@@ -11,11 +11,12 @@
   </ItemGroup>
 
   <ItemGroup> 
-    <Compile Include="ProgramHelp.fs" />
     <Compile Include="Combinator.fs" />
-    <Compile Include="PenParser.fs" />
-    <Compile Include="PenEvaluatorHelp.fs" />
-    <Compile Include="PenEvaluator.fs" />
+    <Compile Include="AST.fs" />
+    <Compile Include="Parser.fs" />
+    <Compile Include="EvaluatorHelp.fs" />
+    <Compile Include="Evaluator.fs" />
+    <Compile Include="ProgramHelp.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

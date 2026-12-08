@@ -1,9 +1,10 @@
-module PenEvaluator
+module Evaluator
 
-open PenEvaluatorHelp
-open PenParser
+open EvaluatorHelp
+open Parser
+open AST
 
-let evalExpr (t: float) (e: Expr) (origin: Coordinate): string * Coordinate =  
+let evalExpr (t: float) (e: Expr) (origin: Coordinate)(settings: Variables): string * Coordinate =  
     //evalExpr evaluates 1 expr at a time, pendulums shouldn't reach it
     match e with
     | Pendulum (color, length, _) ->
@@ -23,15 +24,14 @@ let evalExpr (t: float) (e: Expr) (origin: Coordinate): string * Coordinate =
         let y = origin.y + int (float length * sin angle)
 
         //get the string for the pendulum line, and the endpoint coord
-        let ret : string = evalPend origin.x origin.y x y (evalColor color)
+        let ret : string = evalPend origin.x origin.y x y (evalColor color settings.mode)
         let endpoint : Coordinate = {x = x; y = y}
 
         ret, endpoint
 
 
 //these should be sorted out
-    | Pendulums (_, _, _, _) -> failwith "error"
-    | Variable (_,_) -> failwith "error"
+    | _ -> failwith "error"
 
 
 //Basically just coordpairs but without a bunch of the math part
@@ -70,15 +70,14 @@ let evalPendTrail (es: Exprs)(coordAcc: (Coordinate list) list)(settings: Variab
             match pen with
             | True -> 
 
-                    coordPairs penNumber coordAcc [] (evalColor color)
+                    coordPairs penNumber coordAcc [] (evalColor color settings.mode)
             | False ->
                     //it'll just draw with no color
                     coordPairs penNumber coordAcc [] "none"
             | Erase -> 
                 // drawing with white should erase? or the "backgroundColor" setting
                 coordPairs penNumber coordAcc [] settings.backgroundColor
-        | Pendulums (_, _, _, _) -> failwith "error"
-        | Variable (_, _) -> failwith "error"
+        | _ -> failwith "error"
     )
     //List fold into the other list fold, foldception :)
     //Basically just folds all pend trails by going to each pen and going back in time
@@ -92,14 +91,14 @@ let evalPendTrail (es: Exprs)(coordAcc: (Coordinate list) list)(settings: Variab
 //RETURN:
 //string list: the svgs for this frame
 //Coordinate list: the endpoints for pendulums in this frame
-let rec allPenEval (decimalHalfPeriods: float) (es: Exprs) (originOfPen: Coordinate): (string list) * (Coordinate list) =
+let rec allPenEval (decimalHalfPeriods: float) (es: Exprs) (originOfPen: Coordinate)(settings: Variables): (string list) * (Coordinate list) =
     match es with
     | [] -> [],[]
     | penExpr: Expr :: followingPens -> 
         //Evaluate the first expression for string and coordinate
-        let svg, coord = evalExpr decimalHalfPeriods penExpr originOfPen
+        let svg, coord = evalExpr decimalHalfPeriods penExpr originOfPen settings
         //Then, call the next coordinate recursively
-        let nextpenssvgs, nextpenscoords = allPenEval decimalHalfPeriods followingPens coord
+        let nextpenssvgs, nextpenscoords = allPenEval decimalHalfPeriods followingPens coord settings
         //Thus, right here we are returning the list of coordinates (endpoints) for this frame. So then we would need to find a way to succinctly use this list in combination with previous lists to draw trails.
         //I'm almost considering doing that whole evaluation outside of the eval function itself??
         svg :: nextpenssvgs , coord :: nextpenscoords
@@ -109,16 +108,16 @@ let rec allPenEval (decimalHalfPeriods: float) (es: Exprs) (originOfPen: Coordin
 let rec stringMaker (frameNum: int)(halfPeriodFrames:float)(es:Exprs)(origin: Coordinate)(coordsAcc : (Coordinate list)list)(settings: Variables): pendlist * trail =
     //Base case: If we've gone all the way from the frame we want to start from back to the start, we compile the accumulator of coordinate lists into the traillist (string list)
     let decimalHalfPeriods = float frameNum /halfPeriodFrames
-    let svgs, coords = allPenEval decimalHalfPeriods es origin
+    let svgs, coords = allPenEval decimalHalfPeriods es origin settings
     //Add the current frame's coords to the coords list
     let coordsAcc2 : (Coordinate list) list = coordsAcc @ [coords]
     if frameNum = 0 then
         match coordsAcc2 with
         | _::[] ->
-            let svg, _ = allPenEval decimalHalfPeriods es origin
+            let svg, _ = allPenEval decimalHalfPeriods es origin settings
             svg, ""
         | _ -> 
-            let svg, _ = allPenEval decimalHalfPeriods es origin
+            let svg, _ = allPenEval decimalHalfPeriods es origin settings
             //take coordsAcc (which now has all of the coordinates for every endpoint) and then ... and boom string!!
             //Just kidding, take coordsAcc, put it through a function which makes it into a list of a list of coordinate pairs: ((Coordinate * Coordinate) list) list
             //Wherein the cpair is two ends of a line, the list of cpairs is the trail for 1 pendulum, and the list of lists is all pendulums
@@ -131,14 +130,16 @@ let rec stringMaker (frameNum: int)(halfPeriodFrames:float)(es:Exprs)(origin: Co
 let eval (es: Exprs) : string list =
     //Before we call the rest of the eval, these functions sort out settings, and clean up the Exprs list
     //So that the eval function is just evaluating a bunch of individual "pendulum" calls
-    let defaultSettings : Variables = {WIDTH = 1050; HEIGHT= 800; frames= 20; halfPeriodFrames= 10; backgroundColor = "white"}
+    //Mode easter egg :)
+    let defaultSettings : Variables = {WIDTH = 1050; HEIGHT= 800; frames= 20; halfPeriodFrames= 10; backgroundColor = "white"; mode = "none"}
     let esNew, settings = exprsListCreater es [] defaultSettings
 
-    let SVG_PREFIX, SVG_SUFFIX = svgPfixSfix settings.WIDTH settings.HEIGHT settings.backgroundColor
+    let SVG_PREFIX, SVG_BACKGROUND, SVG_SUFFIX = svgPfixSfix settings.WIDTH settings.HEIGHT settings.backgroundColor
     let origin: Coordinate = {x = settings.WIDTH/2; y = settings.HEIGHT/2}
     
     List.init settings.frames (fun frameNum ->
         let pends, trail = stringMaker frameNum settings.halfPeriodFrames esNew origin [] settings
         let svgs_all = System.String.Join("\n", pends) + trail
-        SVG_PREFIX + svgs_all + SVG_SUFFIX
+        let SVG_Background = bgSVG SVG_BACKGROUND settings.mode settings.WIDTH settings.HEIGHT
+        SVG_PREFIX + SVG_Background + svgs_all + SVG_SUFFIX
     )

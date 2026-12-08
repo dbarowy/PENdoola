@@ -1,35 +1,9 @@
-module PenParser
+module Parser
 
 open Combinator
+open AST
 
 type Coordinate = {x: int; y: int}
-//The "settings" that the user can change with variable declarations
-type Variables = {WIDTH: int; HEIGHT: int; frames: int; halfPeriodFrames: int; backgroundColor: string}
-//ast
-type Color =
-| Red
-| Blue
-| Yellow
-| Green
-| Orange
-| Purple
-
-type Char = char
-type Num = int
-type Name = string
-type Value = string
-
-type Pen =
-| True
-| False
-| Erase
-
-type Expr =
-| Pendulum of Color * Num * Pen
-| Pendulums of Num * Color * Num * Pen
-| Variable of Name * Value
-
-type Exprs = Expr List
 
 //usage
 let usage () : int =
@@ -41,6 +15,8 @@ let usage () : int =
     exit 1
 
 //parser
+let allNums : Parser<Num> =
+    pmany1 pdigit |>> stringify |>> int
 
 let pad p = pbetween pws0 p pws0
 let color: Parser<Color> =
@@ -51,16 +27,46 @@ let color: Parser<Color> =
     (pstr "green"  |>> fun _ -> Orange)  <|>
     (pstr "purple" |>> fun _ -> Purple)
 
+
+//Color_str half of the Colors parser
+let str: Parser<Colors> = 
+    color |>> Str
+
+// (r,g,b)
+// Rgb of the colors parser
+let rgb: Parser<Colors> =
+    pseq
+        //red value (r,
+        (pbetween
+            (pad (pchar '('))
+            (pad allNums)
+            (pad (pchar ','))
+        )
+        //blue, green values g,b)
+        (pseq
+            (pad allNums)
+            (pbetween
+                (pad (pchar ','))
+                (pad allNums)
+                (pad (pchar ')')))
+            (fun (b,c) -> b, c))
+        //combining
+        (fun (a,(b,c)) -> Rgb (a, b, c))
+
+//Now Colors can be either
+let colors: Parser<Colors> =
+    rgb <|> str
+
+
 let pen : Parser<Pen> =
     (pstr "true"   |>> fun _ -> True) <|>
     (pstr "false" |>> fun _ -> False)
     <|> (pstr "erase" |>> fun _ -> Erase)
     //can have fun here, potentially add synonyms for draw and not draw, as well as erase? <- yes
 
-let length : Parser<Num> =
-    pmany1 pdigit |>> stringify |>> int
+let length : Parser<Num> = allNums
     
-let numPens : Parser<Num> = length
+let numPens : Parser<Num> = allNums
 
 let char : Parser<Char> =
     pchar 'a' <|> pchar 'b' <|> pchar 'c' <|> pchar 'd' <|> pchar 'e' <|>
@@ -87,7 +93,7 @@ let pendulum: Parser<Expr> =
     pseq
         (pright
             (pad (pstr "pendulum"))
-            (pad color))
+            (pad colors))
         (pseq
             (pad length)
             (pad pen)
@@ -101,7 +107,7 @@ let pendulums: Parser<Expr> =
             (pleft
                 (pad numPens)
                 (pad(pstr "pendulums")))
-            (pad color)
+            (pad colors)
             (fun (a,b) -> a, b))
         (pseq
             (pad length)

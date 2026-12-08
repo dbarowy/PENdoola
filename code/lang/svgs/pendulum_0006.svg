@@ -1,37 +1,37 @@
 <svg width="1050" height="800" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<rect x="0" y="0" width="1050" height="800" fill="blue" /><line x1="525" y1="400" x2="557" y2="423" stroke="red" stroke-width="2" />
-<circle cx="557" cy="423" r="5" fill="red" />
-<line x1="557" y1="423" x2="589" y2="446" stroke="red" stroke-width="2" />
-<circle cx="589" cy="446" r="5" fill="red" />
-<line x1="589" y1="446" x2="621" y2="469" stroke="red" stroke-width="2" />
-<circle cx="621" cy="469" r="5" fill="red" />
-<line x1="621" y1="469" x2="637" y2="480" stroke="yellow" stroke-width="2" />
-<circle cx="637" cy="480" r="5" fill="yellow" />
+<rect x="0" y="0" width="1050" height="800" fill="rgb(116,238,21)" /><line x1="525" y1="400" x2="557" y2="423" stroke="rgb(116,238,21)" stroke-width="2" />
+<circle cx="557" cy="423" r="5" fill="rgb(116,238,21)" />
+<line x1="557" y1="423" x2="589" y2="446" stroke="rgb(77,238,234)" stroke-width="2" />
+<circle cx="589" cy="446" r="5" fill="rgb(77,238,234)" />
+<line x1="589" y1="446" x2="621" y2="469" stroke="rgb(255,231,0)" stroke-width="2" />
+<circle cx="621" cy="469" r="5" fill="rgb(255,231,0)" />
+<line x1="621" y1="469" x2="637" y2="480" stroke="rgb(77,238,234)" stroke-width="2" />
+<circle cx="637" cy="480" r="5" fill="rgb(77,238,234)" />
 
-<line x1="557" y1="423" x2="559" y2="419" stroke="red" stroke-width="2" />
-<line x1="559" y1="419" x2="561" y2="416" stroke="red" stroke-width="2" />
-<line x1="561" y1="416" x2="563" y2="412" stroke="red" stroke-width="2" />
-<line x1="563" y1="412" x2="564" y2="408" stroke="red" stroke-width="2" />
-<line x1="564" y1="408" x2="564" y2="404" stroke="red" stroke-width="2" />
-<line x1="564" y1="404" x2="565" y2="400" stroke="red" stroke-width="2" />
+<line x1="557" y1="423" x2="559" y2="419" stroke="rgb(77,238,234)" stroke-width="2" />
+<line x1="559" y1="419" x2="561" y2="416" stroke="rgb(77,238,234)" stroke-width="2" />
+<line x1="561" y1="416" x2="563" y2="412" stroke="rgb(77,238,234)" stroke-width="2" />
+<line x1="563" y1="412" x2="564" y2="408" stroke="rgb(77,238,234)" stroke-width="2" />
+<line x1="564" y1="408" x2="564" y2="404" stroke="rgb(77,238,234)" stroke-width="2" />
+<line x1="564" y1="404" x2="565" y2="400" stroke="rgb(77,238,234)" stroke-width="2" />
 
-<line x1="589" y1="446" x2="593" y2="438" stroke="red" stroke-width="2" />
-<line x1="593" y1="438" x2="597" y2="432" stroke="red" stroke-width="2" />
-<line x1="597" y1="432" x2="601" y2="424" stroke="red" stroke-width="2" />
-<line x1="601" y1="424" x2="603" y2="416" stroke="red" stroke-width="2" />
-<line x1="603" y1="416" x2="603" y2="408" stroke="red" stroke-width="2" />
-<line x1="603" y1="408" x2="605" y2="400" stroke="red" stroke-width="2" />
+<line x1="589" y1="446" x2="593" y2="438" stroke="rgb(0,30,255)" stroke-width="2" />
+<line x1="593" y1="438" x2="597" y2="432" stroke="rgb(0,30,255)" stroke-width="2" />
+<line x1="597" y1="432" x2="601" y2="424" stroke="rgb(0,30,255)" stroke-width="2" />
+<line x1="601" y1="424" x2="603" y2="416" stroke="rgb(0,30,255)" stroke-width="2" />
+<line x1="603" y1="416" x2="603" y2="408" stroke="rgb(0,30,255)" stroke-width="2" />
+<line x1="603" y1="408" x2="605" y2="400" stroke="rgb(0,30,255)" stroke-width="2" />
 
-<line x1="621" y1="469" x2="627" y2="457" stroke="red" stroke-width="2" />
-<line x1="627" y1="457" x2="633" y2="448" stroke="red" stroke-width="2" />
-<line x1="633" y1="448" x2="639" y2="436" stroke="red" stroke-width="2" />
-<line x1="639" y1="436" x2="642" y2="424" stroke="red" stroke-width="2" />
-<line x1="642" y1="424" x2="642" y2="412" stroke="red" stroke-width="2" />
-<line x1="642" y1="412" x2="645" y2="400" stroke="red" stroke-width="2" />
+<line x1="621" y1="469" x2="627" y2="457" stroke="rgb(240,0,255)" stroke-width="2" />
+<line x1="627" y1="457" x2="633" y2="448" stroke="rgb(240,0,255)" stroke-width="2" />
+<line x1="633" y1="448" x2="639" y2="436" stroke="rgb(240,0,255)" stroke-width="2" />
+<line x1="639" y1="436" x2="642" y2="424" stroke="rgb(240,0,255)" stroke-width="2" />
+<line x1="642" y1="424" x2="642" y2="412" stroke="rgb(240,0,255)" stroke-width="2" />
+<line x1="642" y1="412" x2="645" y2="400" stroke="rgb(240,0,255)" stroke-width="2" />
 
-<line x1="637" y1="480" x2="644" y2="466" stroke="yellow" stroke-width="2" />
-<line x1="644" y1="466" x2="651" y2="456" stroke="yellow" stroke-width="2" />
-<line x1="651" y1="456" x2="658" y2="442" stroke="yellow" stroke-width="2" />
-<line x1="658" y1="442" x2="661" y2="428" stroke="yellow" stroke-width="2" />
-<line x1="661" y1="428" x2="661" y2="414" stroke="yellow" stroke-width="2" />
-<line x1="661" y1="414" x2="665" y2="400" stroke="yellow" stroke-width="2" /></svg>
+<line x1="637" y1="480" x2="644" y2="466" stroke="rgb(240,0,255)" stroke-width="2" />
+<line x1="644" y1="466" x2="651" y2="456" stroke="rgb(240,0,255)" stroke-width="2" />
+<line x1="651" y1="456" x2="658" y2="442" stroke="rgb(240,0,255)" stroke-width="2" />
+<line x1="658" y1="442" x2="661" y2="428" stroke="rgb(240,0,255)" stroke-width="2" />
+<line x1="661" y1="428" x2="661" y2="414" stroke="rgb(240,0,255)" stroke-width="2" />
+<line x1="661" y1="414" x2="665" y2="400" stroke="rgb(240,0,255)" stroke-width="2" /></svg>
