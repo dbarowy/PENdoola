@@ -25,7 +25,8 @@ let color: Parser<Color> =
     (pstr "green"  |>> fun _ -> Yellow)  <|>
     (pstr "green"  |>> fun _ -> Green)  <|>
     (pstr "green"  |>> fun _ -> Orange)  <|>
-    (pstr "purple" |>> fun _ -> Purple)
+    (pstr "purple" |>> fun _ -> Purple) <|>
+    (pstr "random" |>> fun _ -> Random)
 
 
 //Color_str half of the Colors parser

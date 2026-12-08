@@ -8,21 +8,57 @@ open System
 type trail = string
 type pendlist = string list
 let rnd = Random()
+let colorsAll: string list = ["red"; "blue"; "yellow"; "green"; "orange"; "purple"]
+
+//Luminosity method just the grayscale stuff, yikes rough grayscale but wtv
+let luminosityMethod (red: int)(green: int)(blue: int): string =
+    let redNew = red |> int |> float |> fun a -> sqrt a + sqrt a * 0.30 * 4.0 + 14.0|> int
+    let greenNew = green |> int |> float |> fun a -> sqrt a + sqrt a * 0.59 * 4.0 + 15.0 |> int
+    let blueNew = blue |> int |> float |> fun a -> sqrt a + sqrt a * 0.11 * 4.0 + 14.0|> int
+    //printfn "%d, %d, %d.   %d, %d, %d" red green blue redNew greenNew blueNew
+    sprintf "rgb(%d, %d, %d)" redNew greenNew blueNew
+let evalGray (c:Colors): string =
+    match c with
+        | Rgb (red, green, blue) -> 
+            luminosityMethod red green blue
+        //Not really sure where this is going but whatever
+        | Str color ->
+            match color with
+            | Red -> luminosityMethod 255 0 0
+            | Blue -> luminosityMethod 0 0 255
+            | Yellow -> luminosityMethod 255 255 0
+            | Green -> luminosityMethod 0 255 0
+            | Orange -> luminosityMethod 255 165 0
+            | Purple -> luminosityMethod 128 0 128
+            | Random -> luminosityMethod (rnd.Next 255) (rnd.Next 255) (rnd.Next 255)
+
+let evalGray2 (c:string): string =
+            match c with
+            | "red" -> luminosityMethod 255 0 0
+            | "blue" -> luminosityMethod 0 0 255
+            | "yellow" -> luminosityMethod 255 255 0
+            | "green" -> luminosityMethod 0 255 0
+            | "orange" -> luminosityMethod 255 165 0
+            | "purple" -> luminosityMethod 128 0 128
+            | "white" -> luminosityMethod 255 255 255
+            | "random" -> luminosityMethod (rnd.Next 255) (rnd.Next 255) (rnd.Next 255)
+            | _ -> failwith "diddy balls"
 
 let evalModes (c: Colors) (mode:string): string =
-    if mode = "dance" then
+    match mode with
+    | "danceMode" ->
         let neonColors = ["rgb(77,238,234)"; "rgb(116,238,21)"; "rgb(255,231,0)"; "rgb(240,0,255)"; "rgb(0,30,255)"]
         neonColors[rnd.Next neonColors.Length]
-    else
-        ""
+    | "grayscaleMode" -> evalGray c
+    | _ -> ""
 
-let evalColor (c: Colors) (mode: string): string =
+let rec evalColor (c: Colors) (mode: string): string =
     match mode with
     | "none" ->
         match c with
         | Rgb (red,green,blue) ->
             sprintf "rgb (%d, %d, %d)" red green blue
-        | Str (color) ->
+        | Str color ->
             match color with
             | Red -> "red"
             | Blue -> "blue"
@@ -30,7 +66,10 @@ let evalColor (c: Colors) (mode: string): string =
             | Green -> "green"
             | Orange -> "orange"
             | Purple -> "purple"
-    | _ -> evalModes c mode
+            | Random -> colorsAll[rnd.Next colorsAll.Length]
+    | _ -> match evalModes c mode with
+           | "" -> evalColor c "none"
+           | color_str -> color_str
 
 //Simplifying svg encoding for lines and strings as helper methods
 let evalCircle (x: int)(y: int)(c: string) : string = 
@@ -57,6 +96,17 @@ let svgPfixSfix (WIDTH: int)(HEIGHT: int)(backgroundColor: string): string * str
     let SVG_BACKGROUND: string = $"<rect x=\"0\" y=\"0\" width=\"%d{WIDTH}\" height=\"%d{HEIGHT}\" fill=\"%s{backgroundColor}\" />"
     let SVG_SUFFIX: string = "</svg>\n"
     SVG_PREFIX, SVG_BACKGROUND, SVG_SUFFIX
+
+
+//current modes: dance, grayscale
+let settingsEvalModes (mode: string)(value: Value)(settings: Variables): Variables =
+    match value with
+    | "true" -> {WIDTH = settings.WIDTH; HEIGHT= settings.HEIGHT; frames= settings.frames; halfPeriodFrames= settings.halfPeriodFrames; backgroundColor = settings.backgroundColor; mode = mode}
+    | "false" -> if settings.mode = mode then
+                    {WIDTH = settings.WIDTH; HEIGHT= settings.HEIGHT; frames= settings.frames; halfPeriodFrames= settings.halfPeriodFrames; backgroundColor = settings.backgroundColor; mode = "none"}
+                 else
+                    {WIDTH = settings.WIDTH; HEIGHT= settings.HEIGHT; frames= settings.frames; halfPeriodFrames= settings.halfPeriodFrames; backgroundColor = settings.backgroundColor; mode = settings.mode}
+    | _ -> failwith "PLACEHOLDER"
 
 // This function takes the ast and basically sorts it so that the returned Exprs list is clean and readable, and the Variables record is to the program's liking
 let rec exprsListCreater (es: Exprs) (exprAcc: Exprs)(settings: Variables): Exprs * Variables =
@@ -91,19 +141,24 @@ let rec exprsListCreater (es: Exprs) (exprAcc: Exprs)(settings: Variables): Expr
                 let settingsNew = {WIDTH = settings.WIDTH; HEIGHT= settings.HEIGHT; frames= settings.frames; halfPeriodFrames= settings.halfPeriodFrames; backgroundColor = value; mode = settings.mode}
                 exprsListCreater tail exprAcc settingsNew
             | "danceMode" -> 
-                let settingsNew = {WIDTH = settings.WIDTH; HEIGHT= settings.HEIGHT; frames= settings.frames; halfPeriodFrames= settings.halfPeriodFrames; backgroundColor = value; mode = "dance"}
+                let settingsNew = settingsEvalModes name value settings
+                exprsListCreater tail exprAcc settingsNew
+            | "grayscaleMode" -> 
+                let settingsNew = settingsEvalModes name value settings
                 exprsListCreater tail exprAcc settingsNew
             //this is basically saying that if they declare some random variable like "popcorn = 42", it is technically valid, just a dummy
             | _ -> exprsListCreater tail exprAcc settings
 
 let evalModes2 (c: string) (mode:string): string =
-    if mode = "dance" then
+    if mode = "danceMode" then
         let neonColors = ["rgb(77,238,234)"; "rgb(116,238,21)"; "rgb(255,231,0)"; "rgb(240,0,255)"; "rgb(0,30,255)"]
         neonColors[rnd.Next neonColors.Length]
+    elif mode = "grayscaleMode" then
+        evalGray2 c
     else
         c
 
 let bgSVG (bgc: string)(mode: string)(WIDTH: int)(HEIGHT: int): string = 
     match mode with
-    | "none" -> bgc
+    | "none" -> evalBackground WIDTH HEIGHT bgc
     | _ -> evalBackground WIDTH HEIGHT (evalModes2 bgc mode)

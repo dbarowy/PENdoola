@@ -1,6 +1,7 @@
+grayscaleMode = true
 totalFrames = 100
 halfPeriodFrames = 30
-backgroundColor = blue
+backgroundColor = white
 
 3 pendulums red 40 true
 pendulum green 20 true

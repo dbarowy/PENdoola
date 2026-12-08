@@ -140,6 +140,6 @@ let eval (es: Exprs) : string list =
     List.init settings.frames (fun frameNum ->
         let pends, trail = stringMaker frameNum settings.halfPeriodFrames esNew origin [] settings
         let svgs_all = System.String.Join("\n", pends) + trail
-        let SVG_Background = bgSVG SVG_BACKGROUND settings.mode settings.WIDTH settings.HEIGHT
+        let SVG_Background = bgSVG settings.backgroundColor settings.mode settings.WIDTH settings.HEIGHT
         SVG_PREFIX + SVG_Background + svgs_all + SVG_SUFFIX
     )

@@ -17,6 +17,7 @@ type Color =
 | Green
 | Orange
 | Purple
+| Random
 
 type Colors = 
 | Rgb of Num * Num * Num
