@@ -154,6 +154,18 @@ The AST of the language is a breakdown of the component pendulums as outlined in
 \texttt{<number>} & \texttt{Num = int} & \texttt{n/a} & A primitive represented using F\# integers. Numbers are used to define the length of the pendulum, as well as the counts. \\
 \hline
 
+\texttt{<color>} & \texttt{Color = \newline | Red \newline | Blue \newline | Yellow \newline | Green \newline | Orange \newline | Purple \newline | Random} & \texttt{n/a} & A primitive represented by different color names, as well as randoms. The color primitive is used to define the colors of pendulums, and the background, and the evaluation is intertwined with modes. \\
+\hline
+
+\texttt{<pen>} & \texttt{Pen = \newline | True \newline | False \newline | Erase} & \texttt{n/a} & A boolean-adjacent primitive used to define whether or not a pendulum draws its trail.  \\
+\hline
+
+\texttt{<name>} & \texttt{Name = String} & \texttt{n/a} & A primitive represented by F\# string, used for the name that a variable value is assigned to.  \\
+\hline
+
+\texttt{<value>} & \texttt{Value = String} & \texttt{n/a} & A primitive represented by F\# string, used for the value that a variable is assigned to.  \\
+\hline
+
 \texttt{Pendulum <color> <number> <pen>} & \texttt{Pendulum of Colors * Num * Pen} & \texttt{n/a} & 
 Creates a single pendulum with the specified color, length, and pen value where the evaluator will calculate the endpoint of the pendulum based on the sine and cosine and generates SVG elements to represent the pendulum and its path. \\
 \hline
