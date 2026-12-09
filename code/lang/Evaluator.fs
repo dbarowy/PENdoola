@@ -82,7 +82,6 @@ let evalPendTrail (es: Exprs)(coordAcc: (Coordinate list) list)(settings: Variab
     //List fold into the other list fold, foldception :)
     //Basically just folds all pend trails by going to each pen and going back in time
     List.fold (fun acc indCoordsList -> acc + "\n" + foldPairs indCoordsList) "" ultCoordsList
-    
 
 //Ok, brain dump. The idea here is essentially instead of doing a List.map function on the expr list, we instead use a recursive function that goes through the expr list one by one
 // that way we can pass the end coordinate from one pendulum at the specific frame to the other, so it knows where it needs to originate from. All we would need to do is change evalExpr 
@@ -137,9 +136,11 @@ let eval (es: Exprs) : string list =
     let SVG_PREFIX, SVG_BACKGROUND, SVG_SUFFIX = svgPfixSfix settings.WIDTH settings.HEIGHT settings.backgroundColor
     let origin: Coordinate = {x = settings.WIDTH/2; y = settings.HEIGHT/2}
     
-    List.init settings.frames (fun frameNum ->
+    let theirgreeeatttt = List.init settings.frames (fun frameNum ->
         let pends, trail = stringMaker frameNum settings.halfPeriodFrames esNew origin [] settings
         let svgs_all = System.String.Join("\n", pends) + trail
         let SVG_Background = bgSVG settings.backgroundColor settings.mode settings.WIDTH settings.HEIGHT
         SVG_PREFIX + SVG_Background + svgs_all + SVG_SUFFIX
     )
+    printfn "%A" theirgreeeatttt
+    theirgreeeatttt

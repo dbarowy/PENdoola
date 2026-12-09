@@ -11,7 +11,8 @@ let main argv =
     elif argv.Length > 1 then
         usage()
     else
-        let program = File.ReadAllText argv.[0]
+        let program = try File.ReadAllText argv.[0] with
+                      | _ -> argv[0]
         match parse program with 
         | Some ast -> 
             let svgs = eval ast

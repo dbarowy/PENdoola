@@ -5,6 +5,7 @@ module AST
 //The "settings" that the user can change with variable declarations
 type Variables = {WIDTH: int; HEIGHT: int; frames: int; halfPeriodFrames: int; backgroundColor: string; mode: string}
 //ast
+
 type Char = char
 type Num = int
 type Name = string
@@ -19,14 +20,14 @@ type Color =
 | Purple
 | Random
 
-type Colors = 
-| Rgb of Num * Num * Num
-| Str of Color
-
 type Pen =
 | True
 | False
 | Erase
+
+type Colors = 
+| Rgb of Num * Num * Num
+| Str of Color
 
 type Expr =
 | Pendulum of Colors * Num * Pen

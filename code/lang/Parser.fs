@@ -134,5 +134,6 @@ let grammar = pleft pexprs peof
 let parse (i: string) : Exprs option =
     let input = prepare i
     match grammar input with
-    | Success (ast,_) -> Some ast
+    | Success (ast,_) -> 
+            Some ast
     | Failure _ -> None

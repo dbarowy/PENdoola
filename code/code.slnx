@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/lang/">
+    <Project Path="lang/lang.fsproj" />
+  </Folder>
+</Solution>
