@@ -19,7 +19,8 @@
 \usepackage{enumitem}   % inline enumerate
 \usepackage{fancyvrb}   % configurable verbatim
 \usepackage{todonotes}  % todos
- 
+\usepackage{tabularx}   % tables
+
 % This will set LaTeX to look for figures in the same directory as the .tex file  
 \graphicspath{.} % The dot means current directory.   
  
@@ -140,30 +141,51 @@ The input of the language is a program file of .pdl (undecided suffix). The prog
 
 Program Evaluation Breakdown:
 The AST of the language is a breakdown of the component pendulums as outlined in the program, it is an ordered list in the same way it’d show up in the output of the program (where the first pendulum in the AST, is the pendulum connected to the origin point. \newline \newline
-Early in the development of our evaluator, we will try to see if we can make single pendulum and double pendulum systems work. Our evaluation should create elements in a pendulum system (pendulums), and calculate a list of coordinates at which the ends of the pendulum will reach (via Lagrangian multi-pendulum maths).
-\begin{verbatim}
-       Math basis link: https://www.youtube.com/watch?v=tc2ah-KnDXw
-\end{verbatim}
 
-Essentially, the evaluator can create a list of Pendulums such that each Pendulum has an Origin coordinate (x1,y1) and an endpoint (x2,y2). If the origin of the first pendulum is (0,0), it should be possible to calculate the rest of the points using theta and length values.
+\begin{table}[htbp]
+\centering
+\small
 
+\begin{tabularx}{\textwidth}{|p{0.20\textwidth}|p{0.25\textwidth}|c|X|}
+\hline
+\textbf{Syntax} & \textbf{Abstract Syntax} & \textbf{Prec./Assoc.} & \textbf{Meaning} \\
+\hline
+
+\texttt{<number>} & \texttt{Num = int} & \texttt{n/a} & A primitive represented using F\# integers. Numbers are used to define the length of the pendulum, as well as the counts. \\
+\hline
+
+\texttt{Pendulum <color> <number> <pen>} & \texttt{Pendulum of Colors * Num * Pen} & \texttt{n/a} & 
+Creates a single pendulum with the specified color, length, and pen value where the evaluator will calculate the endpoint of the pendulum based on the sine and cosine and generates SVG elements to represent the pendulum and its path. \\
+\hline
+
+\texttt{<number> Pendulums <color> <number> <pen>} & \texttt{Pendulums of Num * Colors * Num * Pen} & \texttt{n/a} & Creates a series of identical pendulums. The evaluator expands them into individual pendulums connected to each other with each new pendulum connected to the endpoint of the previous one. \\
+\hline
+\end{tabularx}
+\caption{Minimal Semantics of Pendoola language constructs}
+\end{table}
+
+For example, the program \texttt{“3 pendulums red 100 true”}
+is parsed into an AST node \texttt{Pendulums(3, Str Red, 100, True)}. The evaluator will then expand this into three interconnected pendulums, each with the same properties, and calculate their positions over time to generate the SVG output.
+
+
+Early in the development of our evaluator, we wanted to see if we could make single pendulum and double pendulum systems work. Our evaluation would create elements in a pendulum system (pendulums), and calculate a list of coordinates that the endpoints of the pendulums would reach over time. We started with simple rotational motion rather than trying to implement full Lagrangian multi-pendulum physics, which would have made things much more complicated.
+
+Essentially, the evaluator creates a list of Pendulums such that each Pendulum has an origin coordinate (x1,y1) and an endpoint (x2,y2). The first pendulum is connected to a fixed origin, while each additional pendulum is connected to the endpoint of the previous one. Knowing the length and angle of each pendulum, we can calculate the rest of the points.
 \begin{verbatim}
 Let length = L
-Calculate the endpoint x value 
-    x2 = x1 + sin(theta) * L
+Let angle = theta
 
-Now, knowing x1,x2,y1, and length, calculate the value of y2
-    sqrt((x2-x1)2 + (y2-y1)2) = L 
-    ((x2-x1)2 + (y2-y1)2) = L2
-    (y2-y1)2= L2-(x2-x1)2
-    y2-y1= sqrt(L2-(x2-x1)2)
-    y2 = sqrt(L2-(x2-x1)2) + y1
+Calculate the endpoint x value:
+    x2 = x1 + cos(theta) * L
+
+Calculate the endpoint y value:
+    y2 = y1 + sin(theta) * L
 \end{verbatim}
+Fortunately, this is the easier part, because the harder part would be calculating the theta value for individual timestamps in a way that follows real-world physics. That would require us to account for gravity, momentum, and how the movement of one pendulum affects the others.
 
-This is unfortunately the easy part, because actually getting the theta value for individual time stamps is very hard :( \newline \newline
-Calculating the theta value (in a way that is aligned with how physics works in the real world) would be the harder part which would require looking at composite momentum and applying that momentum current velocity of the pendulum we’re looking at. \newline \newline
-The more simple way we'd probably start with this is just to figure out single pendulum mechanics, which is more so just a sine wave, and whether or not we want to have diminishing velocity, Wherein the pendulum would eventually stop, or would we want to have a lossless system that just dies after a certain amount of time? \newline \newline
-The actual output of the program would, in its final form, be an .mp4 video file from ffmpeg, which would be created by converting a set of .svg files using Imagemagick. Thus, the onus on us is to create an accurate frame-by-frame representation (30 fps) of the movement of the pendulums, with lines drawn between the endpoints which have a Pen value of true. 
+The simpler way we decided to approach this was to calculate the angle as a function of time, allowing us to generate the movement of each pendulum without having to simulate all the physics behind it. This gives us a working system that can still create interesting patterns, especially when multiple pendulums are connected together.
+
+The actual output of the program would, in its final form, be an .mp4 video file using FFmpeg, created by converting a set of .svg frames using ImageMagick. Thus, the main task for us is to create a frame-by-frame representation (ideally 30 fps) of the movement of the pendulums, with paths drawn by the endpoints of the pendulums whose Pen value is true.
 
 % DO NOT DELETE ANYTHING BELOW THIS LINE   
 \end{document} 
