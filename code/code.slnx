@@ -2,4 +2,5 @@
   <Folder Name="/lang/">
     <Project Path="lang/lang.fsproj" />
   </Folder>
+  <Project Path="tests/tests.fsproj" />
 </Solution>

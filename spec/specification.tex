@@ -109,17 +109,31 @@ The core concepts that a user would need to understand when writing the programs
 \begin{verbatim}
  BNF Sketch
 
- <pendoola> ::= <pendulum><pendoola> | <pendulums><pendoola> | <pendulum> | <pendulums>
+ <pendoola> ::= <pendulum><pendoola> | <pendulums><pendoola> | 
+ <variable><pendoola> | <pendulum> | <pendulums> | <variable>
 
  <pendulum> ::= pendulum <number> <color> <boolean>
 
  <pendulums> ::= <number> pendulums <number> <color> <boolean>
 
- <color> ::= Red | Orange | Yellow | Green | Blue | Indigo | Violet
+ <variable> ::= <name> = <value>
 
- <number> ::= n is in Z+
+ <letter> ::= a | b | c | d | e | f | g | h | i | j | k | l | m | n | o | p 
+ | q | r | s | t | u | v | w | x | y | z
+ 
+ <digit> ::= 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 
- <boolean> ::= true | false
+ <char> ::= <letter><char> | <digit><char> | <letter> | <digit>
+ 
+ <name> ::= <char><name> | <char>
+
+ <value> ::= <char><name> | <char>
+
+ <color> ::= Red | Orange | Yellow | Green | Blue | Purple
+
+ <number> ::= <digit> | <digit><number>
+
+ <pen> ::= true | false | erase
 \end{verbatim}
  
 \subsection*{Semantics}  
@@ -193,7 +207,7 @@ Calculate the endpoint x value:
 Calculate the endpoint y value:
     y2 = y1 + sin(theta) * L
 \end{verbatim}
-Fortunately, this is the easier part, because the harder part would be calculating the theta value for individual timestamps in a way that follows real-world physics. That would require us to account for gravity, momentum, and how the movement of one pendulum affects the others.
+Fortunately, this is the easier part, because the harder part would be to calculate the theta value for individual timestamps in a way that follows real-world physics. That would require us to account for gravity, momentum, and how the movement of one pendulum affects the others.
 
 The simpler way we decided to approach this was to calculate the angle as a function of time, allowing us to generate the movement of each pendulum without having to simulate all the physics behind it. This gives us a working system that can still create interesting patterns, especially when multiple pendulums are connected together.
 
