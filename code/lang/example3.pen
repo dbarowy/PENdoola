@@ -1,0 +1,8 @@
+totalFrames = 150
+halfPeriodFrames = 30
+backgroundColor = white
+
+pendulum red 200 true
+pendulum blue 150 false
+pendulum green 100 true
+pendulum purple 50 erase

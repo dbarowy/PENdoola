@@ -71,20 +71,66 @@ We believe that this program should use its own implemented language because thi
   
 {We want our language to be simple yet give the user the ability to create complex artwork with the need to understand the mathematics behind the pendulums. Since each pendulum will have its properties such as length and speed, recursion will allow users to create way more complex designs by repeatedly attaching the pendulums by repeatedly attaching pendulums according to the requested pattern and properties, while looser syntax will give users different ways to express similar instructions, such as defining pendulums individually or using shorthand commands and similar default values. We are hoping that the language will have grammar that supports these different expressions and a parser that recognizes valid programs and converts them into ASTs, which the evaluator will then interpret and use to perform the math computations to calculate the position and movement of the pendulums to create the geometric artwork.}   
  
-\subsection*{Examples}  
-   
-{Example 1: pendulum 100 Red true pendulum 80 Green false pendulum 40 Indigo true
+\subsection*{Examples}
 
-This program would output a system of three connected pendulums of descending lengths (100,80,40), With the specified colors and would draw on the end of the pendulums based on the boolean values provided. \newline \newline
+\textbf{Example 1: example1.pen}
+
+\begin{verbatim}
+totalFrames = 100
+halfPeriodFrames = 30
+backgroundColor = white
+
+3 pendulums red 40 true
+pendulum green 20 true
+\end{verbatim}
+
+This program would output a system of four connected
+pendulums, three red pendulums of length 40 and one green
+pendulum of length 20. All four pendulums alternate their
+directions and draw their paths. This example also
+demonstrates how users can define the total number of
+frames, the half-period, and the background color.
+
 \medskip
-Example 2: 12 pendulums 50 Blue true
+\textbf{Example 2: example2.pen}
 
-A system of 12 blue pendulums at length 50 that would all draw their paths \newline \newline
+\begin{verbatim}
+danceMode = true
+totalFrames = 100
+halfPeriodFrames = 30
+backgroundColor = blue
+
+3 pendulums red 40 true
+pendulum green 20 true
+\end{verbatim}
+
+This program creates the same system of pendulums as
+the first example, but with dance mode enabled and a
+blue background. This demonstrates how changing the
+configuration variables can produce different visual
+outputs without changing the pendulum definitions.
+
 \medskip
-Example 3: 14 pendulums (100-4 * n) {255 - 18 * n, 0, 18 * n}, (n%2 = 1)
+\textbf{Example 3: example3.pen}
 
-A system of 14 pendulums that are created according to the defined functions. 
-} 
+\begin{verbatim}
+totalFrames = 150
+halfPeriodFrames = 30
+backgroundColor = white
+
+pendulum red 200 true
+pendulum blue 150 false
+pendulum green 100 true
+pendulum purple 50 erase
+\end{verbatim}
+
+This program would output a system of four connected
+pendulums of descending lengths (200, 150, 100, 50).
+The first and third pendulums draw their paths, while
+the second pendulum moves without drawing. The fourth
+pendulum draws its path using the background color,
+giving the effect of erasing parts of the artwork.
+All four pendulums alternate their directions.
   
 \subsection*{Language Concepts}   
  
@@ -95,41 +141,50 @@ The core concepts that a user would need to understand when writing the programs
 
 }  
    
-\subsection*{(in)Formal Syntax} 
-  
-{
+\subsection*{Formal Syntax}
 
-\quad The essential frame of the language is a multifaceted way to create a series of interconnected pendulums. One way to define the connected pendulums would be to define them one at a time, such as in Example 1. Another way to define the pendulums would be to have a count and then some pendulums with the same characteristics, such as in Example 2. The Third and final way that you could define the series of pendulums would be to define the count with the number, like in example 2, but to use functions to vary the characteristics of the pendulums as you define them.
+The essential structure of the language allows users to
+create a series of interconnected pendulums in two ways.
+So one way is to define each pendulum individually by specifying
+its color, length, and pen value but another one is to define
+multiple pendulums with the same characteristics by
+specifying the number of pendulums followed by their properties.
 
-
-\quad Preferably, users would be able to combine multiple of the three ways of forming the series of pendulums to create the system however they would like. This would require a recursive parser wherein the PENdoola parser could call itself as well.
-
-}
+Users can combine both ways of defining pendulums within
+the same program and they can also define variables that
+control the settings of the system, such as the total
+number of frames, the half-period, and the background color.
+The recursive parser processes these expressions and
+converts them into an ordered AST.
 
 \begin{verbatim}
- BNF Sketch
+ BNF Grammar
 
- <pendoola> ::= <pendulum><pendoola> | <pendulums><pendoola> | 
- <variable><pendoola> | <pendulum> | <pendulums> | <variable>
+ <pendoola> ::= <expression> | <expression><pendoola>
 
- <pendulum> ::= pendulum <number> <color> <boolean>
+ <expression> ::= <pendulum> | <pendulums> | <variable>
 
- <pendulums> ::= <number> pendulums <number> <color> <boolean>
+ <pendulum> ::= pendulum <color> <number> <pen>
+
+ <pendulums> ::= <number> pendulums <color> <number> <pen>
 
  <variable> ::= <name> = <value>
 
- <letter> ::= a | b | c | d | e | f | g | h | i | j | k | l | m | n | o | p 
- | q | r | s | t | u | v | w | x | y | z
- 
- <digit> ::= 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+ <letter> ::= a | b | c | d | e | f | g | h | i | j | k | l | m
+ | n | o | p | q | r | s | t | u | v | w | x | y | z
+ | A | B | C | D | E | F | G | H | I | J | K | L | M
+ | N | O | P | Q | R | S | T | U | V | W | X | Y | Z
 
- <char> ::= <letter><char> | <digit><char> | <letter> | <digit>
- 
- <name> ::= <char><name> | <char>
+ <digit> ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 
- <value> ::= <char><name> | <char>
+ <char> ::= <letter> | <digit>
 
- <color> ::= Red | Orange | Yellow | Green | Blue | Purple
+ <name> ::= <char> | <char><name>
+
+ <value> ::= <char> | <char><value>
+
+ <color> ::= red | orange | yellow | green | blue | purple
+ | random
 
  <number> ::= <digit> | <digit><number>
 
@@ -180,12 +235,21 @@ The AST of the language is a breakdown of the component pendulums as outlined in
 \texttt{<value>} & \texttt{Value = String} & \texttt{n/a} & A primitive represented by F\# string, used for the value that a variable is assigned to.  \\
 \hline
 
-\texttt{Pendulum <color> <number> <pen>} & \texttt{Pendulum of Colors * Num * Pen} & \texttt{n/a} & 
+\texttt{pendulum <color> <number> <pen>} & \texttt{Pendulum of Colors * Num * Pen} & \texttt{n/a} & 
 Creates a single pendulum with the specified color, length, and pen value where the evaluator will calculate the endpoint of the pendulum based on the sine and cosine and generates SVG elements to represent the pendulum and its path. \\
 \hline
 
-\texttt{<number> Pendulums <color> <number> <pen>} & \texttt{Pendulums of Num * Colors * Num * Pen} & \texttt{n/a} & Creates a series of identical pendulums. The evaluator expands them into individual pendulums connected to each other with each new pendulum connected to the endpoint of the previous one. \\
+\texttt{<number> pendulums <color> <number> <pen>} & \texttt{Pendulums of Num * Colors * Num * Pen} & \texttt{n/a} & Creates a series of identical pendulums. The evaluator expands them into individual pendulums connected to each other with each new pendulum connected to the endpoint of the previous one. \\
 \hline
+
+\texttt{<name> = <value>} &
+\texttt{Variable of Name * Value} &
+\texttt{n/a} &
+Allows the user to define or modify the settings of the
+program, such as the total number of frames, half period,
+background color, and color modes. \\
+\hline
+
 \end{tabularx}
 \caption{Minimal Semantics of Pendoola language constructs}
 \end{table}
@@ -219,9 +283,19 @@ Fortunately, this is the easier part, because the harder part would be to calcul
 
 The simpler way we decided to approach this was to calculate the angle as a function of time, allowing us to generate the movement of each pendulum without having to simulate all the physics behind it. This gives us a working system that can still create interesting patterns, especially when multiple pendulums are connected together.
 
+\textbf{Alternating Pendulum Directions}
+
+One limitation of our first and initial implementation of the evaluator was that all the pendulums would move in the same direction, which would create a very uniform and boring pattern. To fix this, we decided to add a boolean value to the evaluator called reverse, which would allow us to alternate the direction of each pendulum. We created a Boolean parameter called \texttt{reverse} in our \texttt{evalExpr} which if the value of it is true, we calculate the new angle as follows: 
+
+\[\theta' = \pi - theta\]
+
+Otherwise, we use the original angle which allows us to alternate the direction of each pendulum and create more interesting patterns.
+
 \subsection*{Recursive Evaluation of Pendulums}
 
 Now that we have a way to calculate the movement of a single pendulum, the next step was to figure out how to connect multiple pendulums together. The way we approached this was by implementing a recursive function called allPenEval, which calculates the endpoint of a pendulum and uses that same point as the origin of the next one. The function continues to do this until there are no more pendulums left to evaluate. Fortunately, this means that we do not need to come up with a different way of evaluating the system depending on how many pendulums the user defines.
+
+To account for the alternating directions of the pendulums, we created another rec finctiion in side of \texttt{allPenEval} which keeps track of the direction od each pendulum using the boolean value \texttt{reverse}. We start with this calue set to false, and then we nagate it everytime we recursively call the function to evaluate the next pendulum which his allows us to alternate the direction of each pendulum as we evaluate them.
 
 \subsection*{Trail Generation}
 
