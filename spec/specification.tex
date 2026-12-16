@@ -305,5 +305,9 @@ Not every pendulum necessarily needs to draw its path, which is where the pen pr
 
 The actual output of the program would, in its final form, be an .mp4 video file using FFmpeg, created by converting a set of .svg frames using ImageMagick. So the main task for us is to create a frame by frame representation (ideally 30 fps) of the movement of the pendulums, with paths drawn by the endpoints of the pendulums whose Pen value is true.
 
+\subsection*{Remaining Work}
+
+Even though we have a working evaluator that can calculate the movement of the pendulums and generate SVG frames, there are still some things that we would like to improve upon. One of the main things is to implement more realistic physics for the pendulums, which would require us to account for gravity, momentum, and how the movement of one pendulum affects the others. We did manage to find a couple of models throught MIT at: \href{https://web.mit.edu/jorloff/www/chaosTalk/}{\underline{Click here}} for physics equations of how it would work but we couldn't completely comprehend and implement them. This would allow us to create more complex and interesting patterns, as well as make the movement of the pendulums more realistic.
+
 % DO NOT DELETE ANYTHING BELOW THIS LINE   
 \end{document} 
