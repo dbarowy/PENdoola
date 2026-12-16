@@ -4,7 +4,7 @@ open EvaluatorHelp
 open Parser
 open AST
 
-let evalExpr (t: float) (e: Expr) (origin: Coordinate)(settings: Variables): string * Coordinate =  
+let evalExpr (t: float) (e: Expr) (origin: Coordinate)(settings: Variables) (reverse: bool): string * Coordinate =  
     //evalExpr evaluates 1 expr at a time, pendulums shouldn't reach it
     match e with
     | Pendulum (color, length, _) ->
@@ -18,6 +18,8 @@ let evalExpr (t: float) (e: Expr) (origin: Coordinate)(settings: Variables): str
         let angle : float = 
             if pi * t % (2.0 * pi) > pi then pi - pi * t % pi
             else pi * t % (2.0 * pi)
+
+        let angle = if reverse then pi - angle else angle
 
         //endpoint coordinates are just the origin point of the and length * (sin or cos)
         let x = origin.x + int (float length * cos angle)
@@ -91,16 +93,24 @@ let evalPendTrail (es: Exprs)(coordAcc: (Coordinate list) list)(settings: Variab
 //string list: the svgs for this frame
 //Coordinate list: the endpoints for pendulums in this frame
 let rec allPenEval (decimalHalfPeriods: float) (es: Exprs) (originOfPen: Coordinate)(settings: Variables): (string list) * (Coordinate list) =
-    match es with
-    | [] -> [],[]
-    | penExpr: Expr :: followingPens -> 
-        //Evaluate the first expression for string and coordinate
-        let svg, coord = evalExpr decimalHalfPeriods penExpr originOfPen settings
-        //Then, call the next coordinate recursively
-        let nextpenssvgs, nextpenscoords = allPenEval decimalHalfPeriods followingPens coord settings
-        //Thus, right here we are returning the list of coordinates (endpoints) for this frame. So then we would need to find a way to succinctly use this list in combination with previous lists to draw trails.
-        //I'm almost considering doing that whole evaluation outside of the eval function itself??
-        svg :: nextpenssvgs , coord :: nextpenscoords
+
+    //We need another recursive function to keep track of
+    //which direction each pendulum should be moving in.
+    let rec loop es originOfPen reverse = 
+        match es with
+        | [] -> [], []
+        
+        | penExpr :: tail ->
+            let svg, endpoint = evalExpr decimalHalfPeriods penExpr originOfPen settings reverse
+
+            //Evaluate the remaining pendulums while reversing the direction
+            let svgs, endpoints = loop tail endpoint (not reverse)
+            svg :: svgs, endpoint :: endpoints
+
+    //Start with the first pendulum moving in its original direction
+    loop es originOfPen false
+
+    
 
 //Ok so this right here is the recursive eval function. Basically, it is taking the current frame number, and then going backwards and running the calculations again, but it's doing it all in one space?
 //Then it'll return the first list, which is just the "svgs" from the original eval function, and the second will be the trail string list, which will just take the 
