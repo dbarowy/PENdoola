@@ -1,3 +1,9 @@
 <svg width="2100" height="1600" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<rect x="0" y="0" width="2100" height="1600" fill="white" /><line x1="1050" y1="800" x2="1070" y2="800" stroke="blue" stroke-width="2" />
-<circle cx="1070" cy="800" r="5" fill="blue" /></svg>
+<rect x="0" y="0" width="2100" height="1600" fill="white" /><line x1="1050" y1="800" x2="1090" y2="800" stroke="red" stroke-width="2" />
+<circle cx="1090" cy="800" r="5" fill="red" />
+<line x1="1090" y1="800" x2="1051" y2="800" stroke="red" stroke-width="2" />
+<circle cx="1051" cy="800" r="5" fill="red" />
+<line x1="1051" y1="800" x2="1091" y2="800" stroke="red" stroke-width="2" />
+<circle cx="1091" cy="800" r="5" fill="red" />
+<line x1="1091" y1="800" x2="1072" y2="800" stroke="green" stroke-width="2" />
+<circle cx="1072" cy="800" r="5" fill="green" /></svg>

@@ -42,7 +42,7 @@ let evalGray2 (c:string): string =
             | "purple" -> luminosityMethod 128 0 128
             | "white" -> luminosityMethod 255 255 255
             | "random" -> luminosityMethod (rnd.Next 255) (rnd.Next 255) (rnd.Next 255)
-            | _ -> failwith "diddy balls"
+            | _ -> failwith "error"
 
 let evalModes (c: Colors) (mode:string): string =
     match mode with

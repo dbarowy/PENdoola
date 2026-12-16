@@ -1,0 +1,5 @@
+totalFrames = 100
+backgroundColor = green
+
+pendulum red 100 true
+4 pendulums blue 40 false
