@@ -4,20 +4,19 @@ open EvaluatorHelp
 open Parser
 open AST
 
-let evalExpr (t: float) (e: Expr) (origin: Coordinate)(settings: Variables) (reverse: bool): string * Coordinate =  
+let evalExpr (t: float) (e: Expr) (origin: Coordinate)(settings: Variables) (reverse: bool)(penNumber: int): string * Coordinate =  
     //evalExpr evaluates 1 expr at a time, pendulums shouldn't reach it
     match e with
     | Pendulum (color, length, _) ->
         //essentially, try to figure out the angle, then multiply sin and cos values by length to find endpoint coords
+        let decay : float = 1.0 + (t * (100.0/float length) * sqrt(20.0 * float penNumber) / 20.0) ** 3 
+        let t2: float = t * (200.0/float length) / decay
         let pi = 3.14159
         
-        //The logic here is to create a set of equations where π × t will go from 90° on one side to 90° on the other side, 
-        //but will not continue to go over, instead it will swing back and forth. 
-        // Essentially, if π × t (modded) > π, then it will do π - (π × t mod π).
-        //eventually, encode stronger angle logic? especially something that includes momentum or something
+        //Physics is hard to be honest
         let angle : float = 
-            if pi * t % (2.0 * pi) > pi then pi - pi * t % pi
-            else pi * t % (2.0 * pi)
+            if pi * t2 % (2.0 * pi) > pi then pi - pi * t2 % pi
+            else pi * t2 % (2.0 * pi)
 
         let angle = if reverse then pi - angle else angle
 
@@ -96,19 +95,19 @@ let rec allPenEval (decimalHalfPeriods: float) (es: Exprs) (originOfPen: Coordin
 
     //We need another recursive function to keep track of
     //which direction each pendulum should be moving in.
-    let rec loop es originOfPen reverse = 
+    let rec loop es originOfPen reverse (penNumber: int)= 
         match es with
         | [] -> [], []
         
         | penExpr :: tail ->
-            let svg, endpoint = evalExpr decimalHalfPeriods penExpr originOfPen settings reverse
+            let svg, endpoint = evalExpr decimalHalfPeriods penExpr originOfPen settings reverse penNumber
 
             //Evaluate the remaining pendulums while reversing the direction
-            let svgs, endpoints = loop tail endpoint (not reverse)
+            let svgs, endpoints = loop tail endpoint (not reverse) (penNumber + 1)
             svg :: svgs, endpoint :: endpoints
 
     //Start with the first pendulum moving in its original direction
-    loop es originOfPen false
+    loop es originOfPen false 1
 
     
 
