@@ -22,9 +22,9 @@ let pad p = pbetween pws0 p pws0
 let color: Parser<Color> =
     (pstr "red"    |>> fun _ -> Red)    <|>
     (pstr "blue"   |>> fun _ -> Blue)  <|>
-    (pstr "green"  |>> fun _ -> Yellow)  <|>
+    (pstr "yellow"  |>> fun _ -> Yellow)  <|>
     (pstr "green"  |>> fun _ -> Green)  <|>
-    (pstr "green"  |>> fun _ -> Orange)  <|>
+    (pstr "orange"  |>> fun _ -> Orange)  <|>
     (pstr "purple" |>> fun _ -> Purple) <|>
     (pstr "random" |>> fun _ -> Random)
 
