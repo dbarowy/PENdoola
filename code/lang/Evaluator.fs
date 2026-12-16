@@ -136,7 +136,7 @@ let rec stringMaker (frameNum: int)(halfPeriodFrames:float)(es:Exprs)(origin: Co
         svgs, trail
 
 let eval (es: Exprs) : string list =
-    //Before we call the rest of the eval, these functions sort out settings, and clean up the Exprs list
+    //Before we call the rest of the eval, these functions sort out settings, and clean up the Exprs lists
     //So that the eval function is just evaluating a bunch of individual "pendulum" calls
     //Mode easter egg :) not really an easter egg it's just how it is
     let defaultSettings : Variables = {WIDTH = 2100; HEIGHT= 1600; frames= 100; halfPeriodFrames= 30; backgroundColor = "white"; mode = "none"}
