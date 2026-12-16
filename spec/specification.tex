@@ -193,10 +193,18 @@ Creates a single pendulum with the specified color, length, and pen value where 
 For example, the program \texttt{“3 pendulums red 100 true”}
 is parsed into an AST node \texttt{Pendulums(3, Str Red, 100, True)}. The evaluator will then expand this into three interconnected pendulums, each with the same properties, and calculate their positions over time to generate the SVG output.
 
+\subsection*{AST Processing}
+
+One thing that we needed to account for before evaluating the AST was that not all expressions in the AST necessarily represent pendulums.  Some expressions are used to define the settings of the program, while others define either a single pendulum or a series of pendulums. So, the way we approached this was by creating a rec function called exprsListCreateer which goes through the AST and separates the pendulum expressions from the variable declarations. 
+
+If the expression is a single pendulum, we simply add it to our list of pendulums and if it  defines multiple pendulums, we use List.init to create the specified number of pendulums with the same properties. But if the expression is a variable declaration, we update the settings of the program accordingly. And that leaves us with two things, an ordered list of individual pendulums and a record containing the settings of the program. This makes the rest of the evaluation easier because we no longer need to account for the different ways in which the user originally defined the pendulums.
+
+\subsection*{Pendulum Motion}
 
 Early in the development of our evaluator, we wanted to see if we could make single pendulum and double pendulum systems work. Our evaluation would create elements in a pendulum system (pendulums), and calculate a list of coordinates that the endpoints of the pendulums would reach over time. We started with simple rotational motion rather than trying to implement full Lagrangian multi-pendulum physics, which would have made things much more complicated.
 
 Essentially, the evaluator creates a list of Pendulums such that each Pendulum has an origin coordinate (x1,y1) and an endpoint (x2,y2). The first pendulum is connected to a fixed origin, while each additional pendulum is connected to the endpoint of the previous one. Knowing the length and angle of each pendulum, we can calculate the rest of the points.
+
 \begin{verbatim}
 Let length = L
 Let angle = theta
@@ -211,7 +219,17 @@ Fortunately, this is the easier part, because the harder part would be to calcul
 
 The simpler way we decided to approach this was to calculate the angle as a function of time, allowing us to generate the movement of each pendulum without having to simulate all the physics behind it. This gives us a working system that can still create interesting patterns, especially when multiple pendulums are connected together.
 
-The actual output of the program would, in its final form, be an .mp4 video file using FFmpeg, created by converting a set of .svg frames using ImageMagick. Thus, the main task for us is to create a frame-by-frame representation (ideally 30 fps) of the movement of the pendulums, with paths drawn by the endpoints of the pendulums whose Pen value is true.
+\subsection*{Recursive Evaluation of Pendulums}
+
+Now that we have a way to calculate the movement of a single pendulum, the next step was to figure out how to connect multiple pendulums together. The way we approached this was by implementing a recursive function called allPenEval, which calculates the endpoint of a pendulum and uses that same point as the origin of the next one. The function continues to do this until there are no more pendulums left to evaluate. Fortunately, this means that we do not need to come up with a different way of evaluating the system depending on how many pendulums the user defines.
+
+\subsection*{Trail Generation}
+
+Another thing we needed to figure out was how to keep track of the paths that the pendulums had taken. Since each SVG frame is generated separately, simply drawing the current position of the pendulums would not preserve any of their previous movements. The way we decided to approach this was to recursively calculate the endpoint coordinates of the pendulums for all the previous frames, including the current one. We then pair consecutive coordinates together and draw a line between each pair, which, when combined, gives us the full path that the pendulum has taken up to that point in time.
+
+Not every pendulum necessarily needs to draw its path, which is where the pen primitive comes into play. If the pen value is true, the pendulum draws its path using its assigned color, and if it is false, the pendulum moves without drawing. We also decided to add a third value, erase, which essentially draws the path using the same color as the background, giving the effect of a pendulum erasing parts of the artwork as it moves.
+
+The actual output of the program would, in its final form, be an .mp4 video file using FFmpeg, created by converting a set of .svg frames using ImageMagick. So the main task for us is to create a frame by frame representation (ideally 30 fps) of the movement of the pendulums, with paths drawn by the endpoints of the pendulums whose Pen value is true.
 
 % DO NOT DELETE ANYTHING BELOW THIS LINE   
 \end{document} 
